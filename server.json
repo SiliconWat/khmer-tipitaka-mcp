@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.SiliconWat/khmer-tipitaka-mcp",
+  "title": "Khmer Tipiṭaka",
+  "description": "Search, read and cite the Khmer Tipiṭaka (Buddhist Institute edition, Pāli and Khmer), typed by Se Mong Ly. CC0.",
+  "repository": {
+    "url": "https://github.com/SiliconWat/khmer-tipitaka-mcp",
+    "source": "github"
+  },
+  "version": "1.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "khmer-tipitaka-mcp",
+      "version": "1.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

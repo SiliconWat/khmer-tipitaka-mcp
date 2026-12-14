@@ -7,6 +7,8 @@ by **Se Mong Ly** (លី ម៉ុង សែ) and released into the public doma
 
 It lets an AI assistant search, read and cite the Cambodian recension exactly, page by page, without guessing.
 
+<!-- mcp-name: io.github.SiliconWat/khmer-tipitaka-mcp -->
+
 ## Credit
 
 - **The text:** the Buddhist Institute (ពុទ្ធសាសនបណ្ឌិត្យ), Phnom Penh, whose edition this is. Please credit the Institute's
@@ -19,7 +21,7 @@ It lets an AI assistant search, read and cite the Cambodian recension exactly, p
 Python 3.9+, no dependencies.
 
 ```sh
-pip install git+https://github.com/SiliconWat/khmer-tipitaka-mcp
+pip install khmer-tipitaka-mcp                              # or: uvx khmer-tipitaka-mcp
 claude mcp add khmer-tipitaka -- khmer-tipitaka-mcp          # or any MCP client: the command is `khmer-tipitaka-mcp`
 ```
 
