@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "khmer-tipitaka-mcp"
+version = "1.1.0"
+description = "An MCP server over the Khmer Tipiṭaka (Buddhist Institute edition, Pāli and Khmer) typed by Se Mong Ly, CC0"
+readme = "README.md"
+license = "CC0-1.0"
+requires-python = ">=3.9"
+authors = [{ name = "Silicon Wat" }]
+keywords = ["mcp", "tipitaka", "pali", "khmer", "buddhism", "model-context-protocol"]
+classifiers = ["Programming Language :: Python :: 3", "Natural Language :: Khmer", "Topic :: Religion"]
+
+[project.urls]
+Dataset = "https://huggingface.co/datasets/siliconwat/khmer-tipitaka-transcription"
+Source = "https://github.com/SiliconWat/khmer-tipitaka-mcp"
+
+[project.scripts]
+khmer-tipitaka-mcp = "khmer_tipitaka_mcp.server:main"
+
+[tool.setuptools]
+packages = ["khmer_tipitaka_mcp"]
+
+[tool.setuptools.package-data]
+khmer_tipitaka_mcp = ["PINNED.json"]
