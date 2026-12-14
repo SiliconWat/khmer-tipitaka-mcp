@@ -11,7 +11,7 @@ license = "CC0-1.0"
 requires-python = ">=3.9"
 authors = [{ name = "Silicon Wat" }]
 keywords = ["mcp", "tipitaka", "pali", "khmer", "buddhism", "model-context-protocol"]
-classifiers = ["Programming Language :: Python :: 3", "Natural Language :: Khmer", "Topic :: Religion"]
+classifiers = ["Programming Language :: Python :: 3", "Topic :: Religion"]
 
 [project.urls]
 Dataset = "https://huggingface.co/datasets/siliconwat/khmer-tipitaka-transcription"
