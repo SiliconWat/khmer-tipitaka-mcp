@@ -1,0 +1,5 @@
+*
+!Dockerfile
+!khmer_tipitaka_mcp/
+!khmer_tipitaka_mcp/*.py
+!khmer_tipitaka_mcp/PINNED.json

@@ -17,13 +17,13 @@ structuredContent: some clients show structuredContent and drop the text).
 Citations: `K<volume>:<page>`, where page is the OPENING's index in the volume's scan (the dataset's `page` field), and the
 leaf is said beside it (khmer | pali). A bare K<volume>:<page> means the Khmer leaf. The number printed on the page is reported too, and it is a different number.
 """
-import glob, hashlib, json, os, re, sys, unicodedata, urllib.request
+import glob, hashlib, json, os, re, sys, time, unicodedata, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from khmer_pali import translit  # noqa: E402  (Khmer-script Pāli → Roman, CC0, from SiliconWat/formal-abhidhamma)
 PIN = json.load(open(os.path.join(HERE, "PINNED.json"), encoding="utf-8"))
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 HUB = "https://huggingface.co"
 CACHE = os.path.expanduser(os.environ.get("KHMER_TIPITAKA_CACHE", "~/.cache/khmer-tipitaka-mcp"))
 CORRECTIONS = os.environ.get("KHMER_TIPITAKA_CORRECTIONS", "")   # the corrected layer's working rows (unreleased)
@@ -127,6 +127,11 @@ def exact_norm(s):
         out.append(ch); lines.append(line)
     return "".join(out), lines
 
+def exact_text(s):
+    """exact_norm's text alone, fast and small: the line of a hit is worked out only when it is shown."""
+    s = korder(unicodedata.normalize("NFC", s)).translate({ord(c): None for c in ZW})
+    return " ".join(s.split())
+
 def loose(s):
     """The loose match: the translator's bracketed
     glosses, zero-width characters, whitespace and ។ ៕ ៖ , are dropped. One addition: the Khmer sign order is folded
@@ -138,7 +143,14 @@ def loose(s):
 # ── tools ──────────────────────────────────────────────────────────────────────────────────────
 file_blob = git_blob
 
+_control = None
 def t_control(_):
+    """The files are hashed once per process (a zero-hit search carries this result each time)."""
+    global _control
+    if _control is None: _control = run_control()
+    return _control
+
+def run_control():
     pages = load()
     files = {os.path.basename(p): p for p in glob.glob(os.path.join(DATA, "vol-*.jsonl"))}
     want = PIN["files"]
@@ -146,7 +158,7 @@ def t_control(_):
     differ = sorted(f for f in set(want) & set(files) if file_blob(files[f]) != want[f])
     n = {l: sum(1 for k in pages if k[2] == l) for l in LEAVES}
     probe = PIN["control"]
-    hits = [cite(r) for r in pages.values() if probe["term"] in cached(exact_norm, r)[0]]
+    hits = [cite(r) for r in pages.values() if probe["term"] in cached(exact_text, r)]
     ok = not (missing or extra or differ) and probe["at"] in hits and n == PIN["pages"]
     out = [("OK" if ok else "⚠️ DRIFT") + f" — {len(files)} volume files at {DATA}",
            f"pinned: {PIN['repo']} @ {PIN['commit']} ({PIN['note']})",
@@ -183,11 +195,13 @@ def _rom(r):
     if k not in _romc: _romc[k] = rfold(translit(r["text"]))
     return _romc[k]
 
+def cap(a, default): return max(1, min(int(a.get("max") or default), 200))
+
 def t_search_roman(a):
     """Pāli typed in Roman letters, with or without diacritics: each Pāli leaf is folded INTO Roman (khmer_pali.translit,
     the CST's convention), and both sides lose diacritics, case, spaces and punctuation. ⚠️ A transliteration of the
     Cambodian text, never the CST: a spelling the edition does not have is not found."""
-    q = rfold(a["term"]); mx = int(a.get("max") or 20)
+    q = rfold(a["term"]); mx = cap(a, 20)
     if len(q) < 4: return "A Roman-letter term needs at least 4 letters."
     rs = select("pali", a.get("volumes")); hits, total = [], 0
     for r in rs:
@@ -203,7 +217,7 @@ def t_search_roman(a):
             f"showing {len(hits)}:\n" + "\n".join(hits) + f"\n{CREDIT}")
 
 def t_search(a):
-    term = a["term"]; mx = int(a.get("max") or 20); lo = bool(a.get("loose"))
+    term = a["term"]; mx = cap(a, 20); lo = bool(a.get("loose"))
     if ROMAN.search(term): return t_search_roman(a)
     if lo: q = loose(term)
     else: q = exact_norm(term)[0]
@@ -221,10 +235,10 @@ def t_search(a):
                 if len(hits) < mx: hits.append(f"{label(r)} · …{t[max(0, i - 30):i + len(q) + 30]}…")
                 i = t.find(q, i + 1)
         else:
-            t, ln = cached(exact_norm, r); i = t.find(q)
+            t = cached(exact_text, r); i = t.find(q)
             while i >= 0:
                 total += 1
-                if len(hits) < mx: hits.append(f"{label(r)} line {ln[i]} · …{t[max(0, i - 30):i + len(q) + 30]}…")
+                if len(hits) < mx: hits.append(f"{label(r)} line {exact_norm(r["text"])[1][i]} · …{t[max(0, i - 30):i + len(q) + 30]}…")
                 i = t.find(q, i + 1)
     scope = f"{len(rs)} pages" + (f", leaf {a['leaf']}" if a.get("leaf") else "") + (f", volumes {a['volumes']}" if a.get("volumes") else "")
     if not total:
@@ -327,7 +341,7 @@ def headings():
     inferred; the edition's own contents pages are not typed yet."""
     global _heads
     if _heads is None:
-        pages = load(); _heads = []
+        pages = load(); heads = []
         for k in _order:
             r = pages[k]
             for ln in body(r["text"], 2).split("\n"):
@@ -335,7 +349,8 @@ def headings():
                 if re.match(r"^[០-៩0-9]+\s*[\[(]", t) or t.startswith("ចប់") or "និដ្ឋិត" in t: continue   # a footnote; an end line
                 # (sandhi: ថេរិយា + អបទាន is written ថេរិយាបទាន, so the keyword is the shared tail បទាន, never អបទាន)
                 if 3 <= len(t) <= 60 and not t.startswith("[") and any(w in t for w in TITLE_WORDS) and t.count(" ") <= 6:
-                    _heads.append((r, t))
+                    heads.append((r, t))
+        _heads = heads        # published whole: another thread never sees half a list
     return _heads
 
 def t_titles(a):
@@ -352,7 +367,7 @@ def t_titles(a):
             if qq not in hay: continue
         if (r["volume"], r["leaf"], t) == last: continue
         last = (r["volume"], r["leaf"], t); rows.append(f"{cite(r)} (printed p. {printed(r) or '?'}) · {t}")
-    mx = int(a.get("max") or 60)
+    mx = cap(a, 60)
     if not rows: return f"No title matches {q!r}{' in ' + str(a.get('volumes')) if a.get('volumes') else ''}. Titles are read from the typed pages; try `search`."
     return f"{len(rows)} title line(s){', showing ' + str(mx) if len(rows) > mx else ''}:\n" + "\n".join(rows[:mx]) + f"\n{CREDIT}"
 
@@ -390,7 +405,14 @@ def t_errata(a):
             + "\n".join(f"- {c['leaf']}: {c['typed']} → {c['corrected']} (printed p. {c['printed_page']}, line {c.get('printed_line')}; "
                          f"{c['source']})" for c in rows))
 
+_fresh = (0, "")
 def t_freshness(_):
+    """Asked of the hub at most once in ten minutes."""
+    global _fresh
+    if time.time() - _fresh[0] > 600: _fresh = (time.time(), run_freshness())
+    return _fresh[1]
+
+def run_freshness():
     try:
         req = urllib.request.Request(f"{HUB}/api/datasets/{PIN['repo']}", headers={"User-Agent": "khmer-tipitaka-mcp/" + VERSION})
         j = json.load(urllib.request.urlopen(req, timeout=15))
@@ -437,16 +459,17 @@ TOOLS = {
 def reply(i, result=None, error=None):
     m = {"jsonrpc": "2.0", "id": i}
     m["error" if error else "result"] = error or result
-    sys.stdout.write(json.dumps(m, ensure_ascii=False) + "\n"); sys.stdout.flush()
+    return m
 
 def handle(msg):
+    """One JSON-RPC message → its answer, or None for a notification. The same for stdio and HTTP."""
     meth, i, p = msg.get("method"), msg.get("id"), msg.get("params") or {}
     if i is None: return
     if meth == "initialize":
         return reply(i, {"protocolVersion": p.get("protocolVersion", "2025-06-18"),
                          "capabilities": {"tools": {}},
                          "serverInfo": {"name": "khmer-tipitaka", "version": VERSION},
-                         "instructions": "Local Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly; CC0). Run `control` before trusting a zero; read `page` before citing; cite K<volume>:<page> with the leaf. It is a transcription with typing slips: where it matters, check the print. Differences from the CST are the Cambodian edition's readings, never errors. Credit the Institute's edition and Se Mong Ly."})
+                         "instructions": "The Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly; CC0). Run `control` before trusting a zero; read `page` before citing; cite K<volume>:<page> with the leaf. It is a transcription with typing slips: where it matters, check the print. Differences from the CST are the Cambodian edition's readings, never errors. Credit the Institute's edition and Se Mong Ly."})
     if meth == "ping": return reply(i, {})
     if meth == "tools/list":
         return reply(i, {"tools": [{"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in TOOLS.items()]})
@@ -462,7 +485,9 @@ def main():
     for raw in sys.stdin:
         raw = raw.strip()
         if raw:
-            try: handle(json.loads(raw))
+            try:
+                m = handle(json.loads(raw))
+                if m: sys.stdout.write(json.dumps(m, ensure_ascii=False) + "\n"); sys.stdout.flush()
             except Exception as e: sys.stderr.write(f"khmer-tipitaka-mcp: {e}\n")
 
 

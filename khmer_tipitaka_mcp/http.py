@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""The hosted form: the same tools over MCP's Streamable HTTP, stateless and read-only. POST one JSON-RPC message to /mcp,
+get one JSON answer. No accounts, no sessions, no cookies; a request's words are never logged.
+
+Guards: a 64 KB body, a 2,000-character string, and 60 calls a minute per address, counted in memory and never written down."""
+import json, os, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from . import server as S
+
+MAX_BODY, MAX_TEXT, PER_MIN = 64 * 1024, 2000, int(os.environ.get("PER_MINUTE", "60"))
+_hits, _lock = {}, threading.Lock()
+
+def allowed(ip):
+    now = int(time.time() // 60)
+    with _lock:
+        if _hits.get("minute") != now: _hits.clear(); _hits["minute"] = now
+        _hits[ip] = _hits.get(ip, 0) + 1
+        return _hits[ip] <= PER_MIN
+
+PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Khmer Tipiṭaka for AI assistants</title><style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui,sans-serif;max-width:38em;margin:3em auto;padding:0 1.2em}code{overflow-wrap:anywhere}</style>
+<h1>The Khmer Tipiṭaka, for AI assistants</h1>
+<p>Give your AI assistant this address as a custom connector, and it can search, read and cite the Khmer Tipiṭaka page by page,
+in Pāli and Khmer:</p><p><code>https://mcp.siliconwat.com/mcp</code></p>
+<p>It is free, with no account. To run it on your own computer: <a href="https://pypi.org/project/khmer-tipitaka-mcp/">khmer-tipitaka-mcp</a>.</p>
+<p>The text is the Buddhist Institute's edition (Phnom Penh, 1927–69), typed by Se Mong Ly and
+<a href="https://huggingface.co/datasets/siliconwat/khmer-tipitaka-transcription">free for anyone to use</a>. It has typing
+slips, and not every page is typed yet: check the print where it matters.</p>
+<p><strong>Privacy.</strong> We do not record what you look up, or your address. Requests run on Google Cloud. Your AI assistant
+has its own privacy policy.</p><p>Silicon Wat℠ · <a href="mailto:support@siliconwat.dev">support@siliconwat.dev</a></p></html>"""
+
+def too_long(x):
+    if isinstance(x, str): return len(x) > MAX_TEXT
+    if isinstance(x, dict): return any(too_long(v) for v in x.values())
+    return isinstance(x, list) and any(too_long(v) for v in x)
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"; timeout = 30
+    def log_message(self, *a): pass                      # never an address or a word
+    def out(self, code, body=b"", kind="application/json; charset=utf-8", **h):
+        if isinstance(body, (dict, list)): body = json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(code)
+        for k, v in {"Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", **h}.items():
+            self.send_header(k.replace("_", "-"), v)
+        if body: self.send_header("Content-Type", kind)
+        self.send_header("Content-Length", str(len(body))); self.end_headers()
+        if self.command != "HEAD": self.wfile.write(body)
+    def path_only(self): return self.path.split("?")[0].rstrip("/") or "/"
+    def do_GET(self):
+        p = self.path_only()
+        if p == "/": return self.out(200, PAGE.encode(), "text/html; charset=utf-8")
+        if p == "/mcp":                                  # a person's browser gets the page; a client asking for a stream, 405
+            if "text/html" in self.headers.get("Accept", ""): return self.out(200, PAGE.encode(), "text/html; charset=utf-8")
+            return self.out(405, {"error": "POST one JSON-RPC message"}, Allow="POST, OPTIONS")
+        if p == "/healthz-data": return self.out(200, {"version": S.VERSION, "commit": S.PIN["commit"], "ok": S.t_control({}).startswith("OK")})
+        self.out(404, {"error": "not found"})
+    do_HEAD = do_GET
+    def do_DELETE(self): self.out(405, {"error": "no sessions here"}, Allow="POST, OPTIONS")
+    def do_OPTIONS(self):
+        self.out(204, Access_Control_Allow_Methods="POST, OPTIONS", Access_Control_Max_Age="86400",
+                 Access_Control_Allow_Headers="Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Session-Id, Mcp-Method, Mcp-Name")
+    def refuse(self, code, n, msg, **h):
+        self.close_connection = True                     # the body may be unread: never reuse the connection
+        self.out(code, {"jsonrpc": "2.0", "id": None, "error": {"code": n, "message": msg}}, Connection="close", **h)
+    def do_POST(self):
+        if self.path_only() != "/mcp": return self.refuse(404, -32601, "POST to /mcp")
+        # Google's front end appends the caller's address last; anything before it is the caller's own claim
+        ip = self.headers.get("X-Forwarded-For", self.client_address[0]).split(",")[-1].strip()
+        if not allowed(ip): return self.refuse(429, -32000, "Too many requests: wait a minute", Retry_After="60")
+        try: n = int(self.headers.get("Content-Length", ""))
+        except ValueError: return self.refuse(411, -32600, "Content-Length needed")
+        if not 0 < n <= MAX_BODY: return self.refuse(413, -32600, "The message is empty or over 64 KB")
+        try: msg = json.loads(self.rfile.read(n))
+        except (ValueError, RecursionError): return self.out(400, S.reply(None, error={"code": -32700, "message": "not JSON"}))
+        if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0": return self.out(400, S.reply(None, error={"code": -32600, "message": "one JSON-RPC 2.0 message"}))
+        if too_long(msg.get("params")): return self.out(400, S.reply(msg.get("id"), error={"code": -32602, "message": "a value is over 2,000 characters"}))
+        try: ans = S.handle(msg)
+        except Exception: ans = S.reply(msg.get("id"), error={"code": -32603, "message": "internal error"})
+        self.out(200, ans) if ans else self.out(202)
+
+def main():
+    S.load()                                             # read the text before taking a request
+    ThreadingHTTPServer(("", int(os.environ.get("PORT", "8080"))), H).serve_forever()
+
+if __name__ == "__main__": main()
