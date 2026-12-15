@@ -3,7 +3,7 @@
 get one JSON answer. No accounts, no sessions, no cookies; a request's words are never logged.
 
 Guards: a 64 KB body, a 2,000-character string, and 60 calls a minute per address, counted in memory and never written down."""
-import json, os, threading, time
+import json, os, pickle, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import server as S
 
@@ -78,8 +78,36 @@ class H(BaseHTTPRequestHandler):
         except Exception: ans = S.reply(msg.get("id"), error={"code": -32603, "message": "internal error"})
         self.out(200, ans) if ans else self.out(202)
 
+INDEX = os.environ.get("KHMER_TIPITAKA_INDEX", "")       # made by `--index` when the image is built, by this same code
+
+def warm():
+    """Every index, before the first request: built by a request, eight at once each built their own and timed out."""
+    S.load(); S.headings(); S.t_control({})
+    for r in S._pages.values():
+        S.cached(S.loose, r); S.cached(S.exact_text, r)
+        if r["leaf"] == "pali": S._rom(r)
+
+NAMES = ("DATA", "_pages", "_order", "_cache", "_romc", "_heads", "_control")
+def prepare():
+    if INDEX and os.path.exists(INDEX):
+        with open(INDEX, "rb") as f: commit, version, state = pickle.load(f)
+        if (commit, version) == (S.PIN["commit"], S.VERSION):
+            for n, v in state.items(): setattr(S, n, v)
+            return
+    warm()
+
+class Server(ThreadingHTTPServer):
+    daemon_threads = True
+    def handle_error(self, request, client_address):     # the default prints the caller's address: only the error's kind
+        e = sys.exc_info()[0]
+        if not issubclass(e, (ConnectionError, TimeoutError)): print("request failed:", e.__name__, file=sys.stderr)
+
 def main():
-    S.load()                                             # read the text before taking a request
-    ThreadingHTTPServer(("", int(os.environ.get("PORT", "8080"))), H).serve_forever()
+    if "--index" in sys.argv:
+        warm()
+        with open(INDEX, "wb") as f: pickle.dump((S.PIN["commit"], S.VERSION, {n: getattr(S, n) for n in NAMES}), f, protocol=5)
+        return
+    prepare()
+    Server(("", int(os.environ.get("PORT", "8080"))), H).serve_forever()
 
 if __name__ == "__main__": main()
