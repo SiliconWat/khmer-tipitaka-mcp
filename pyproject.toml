@@ -24,4 +24,4 @@ khmer-tipitaka-mcp = "khmer_tipitaka_mcp.server:main"
 packages = ["khmer_tipitaka_mcp"]
 
 [tool.setuptools.package-data]
-khmer_tipitaka_mcp = ["PINNED.json"]
+khmer_tipitaka_mcp = ["PINNED.json", "screens/*.html"]

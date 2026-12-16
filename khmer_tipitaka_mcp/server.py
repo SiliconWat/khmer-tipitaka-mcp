@@ -455,6 +455,33 @@ TOOLS = {
  "volumes": (t_volumes, "List the 110 volumes: basket, typed pages per leaf, and the title lines of the first typed Khmer leaf.", S()),
 }
 
+TITLES = {"control": "Check the text", "search": "Search the Khmer Tipiṭaka", "page": "Read a page", "paragraph": "Read a paragraph", "verify": "Check a quote",
+          "titles": "Find a sutta or chapter", "errata": "The edition's corrections", "freshness": "Is this the latest text?", "audio": "A page's audio", "volumes": "The 110 volumes",
+          "show_page": "Show a page"}
+ARGS = {"term": "The words to find: Khmer script, or Pāli in Roman letters", "leaf": "khmer (the translation) or pali; both when left out, except verify and audio: khmer",
+        "volumes": "One volume (76), a range (14-77), or vinaya, sutta or abhidhamma", "loose": "true also ignores spaces and the translator's bracketed glosses",
+        "max": "The most results to show, up to 200", "volume": "Volume, 1 to 110", "page": "The opening's position in the volume, not the printed page number",
+        "n": "The paragraph number as the edition prints it in [brackets]", "cite": "A citation such as K76:131", "quote": "The words to check, in Khmer script",
+        "query": "A title, or part of one: Khmer script, or Pāli in Roman letters", "layer": "corrected shows the edition's own corrections applied, when this server has them"}
+for _, _, schema in TOOLS.values():
+    for k, p in schema["properties"].items(): schema["properties"][k] = {**p, "description": ARGS[k]}
+
+# Screens inside the chat (MCP Apps). ⏳ On a test address only, with SCREENS=test, until the first one is proven on phones.
+SCREENS = os.environ.get("SCREENS", "")
+APP_MIME, PAGE_URI = "text/html;profile=mcp-app", "ui://khmer-tipitaka/page-test1.html"
+def screen():
+    h = open(os.path.join(HERE, "screens", "page.html"), encoding="utf-8").read()
+    return h.replace('"use strict";', '"use strict";window.SCREEN_TEST=true;', 1) if SCREENS == "test" else h
+if SCREENS:
+    TOOLS["show_page"] = (t_page, "Show one page of the Khmer Tipiṭaka on a screen in the chat, Pāli beside Khmer. Use it when a person asks to see or open a page.",
+                          {**S(volume={**INT, "description": ARGS["volume"]}, page={**INT, "description": ARGS["page"]}), "required": ["volume", "page"]})
+
+def tool_entry(n, d, s):
+    e = {"name": n, "title": TITLES[n], "description": d, "inputSchema": s,
+         "annotations": {"title": TITLES[n], "readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": n == "freshness"}}
+    if n == "show_page": e["_meta"] = {"ui": {"resourceUri": PAGE_URI}, "ui/resourceUri": PAGE_URI}
+    return e
+
 # ── MCP stdio loop ─────────────────────────────────────────────────────────────────────────────
 def reply(i, result=None, error=None):
     m = {"jsonrpc": "2.0", "id": i}
@@ -467,12 +494,18 @@ def handle(msg):
     if i is None: return
     if meth == "initialize":
         return reply(i, {"protocolVersion": p.get("protocolVersion", "2025-06-18"),
-                         "capabilities": {"tools": {}},
+                         "capabilities": {"tools": {}, **({"resources": {}, "extensions": {"io.modelcontextprotocol/ui": {"mimeTypes": [APP_MIME]}}} if SCREENS else {})},
                          "serverInfo": {"name": "khmer-tipitaka", "version": VERSION},
                          "instructions": "The Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly; CC0). Run `control` before trusting a zero; read `page` before citing; cite K<volume>:<page> with the leaf. It is a transcription with typing slips: where it matters, check the print. Differences from the CST are the Cambodian edition's readings, never errors. Credit the Institute's edition and Se Mong Ly."})
     if meth == "ping": return reply(i, {})
     if meth == "tools/list":
-        return reply(i, {"tools": [{"name": n, "description": d, "inputSchema": s} for n, (_, d, s) in TOOLS.items()]})
+        return reply(i, {"tools": [tool_entry(n, d, s) for n, (_, d, s) in TOOLS.items()]})
+    if SCREENS and meth == "resources/list":
+        return reply(i, {"resources": [{"uri": PAGE_URI, "name": "page", "title": "A page of the Khmer Tipiṭaka", "mimeType": APP_MIME}]})
+    if SCREENS and meth == "resources/templates/list": return reply(i, {"resourceTemplates": []})
+    if SCREENS and meth == "resources/read":
+        if p.get("uri") != PAGE_URI: return reply(i, error={"code": -32002, "message": "no such resource"})
+        return reply(i, {"contents": [{"uri": PAGE_URI, "mimeType": APP_MIME, "text": screen(), "_meta": {"ui": {"prefersBorder": True}}}]})
     if meth == "tools/call":
         name, args = p.get("name"), p.get("arguments") or {}
         if name not in TOOLS: return reply(i, error={"code": -32602, "message": f"unknown tool {name}"})

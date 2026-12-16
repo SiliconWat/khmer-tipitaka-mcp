@@ -53,6 +53,9 @@ class H(BaseHTTPRequestHandler):
         if p == "/mcp":                                  # a person's browser gets the page; a client asking for a stream, 405
             if "text/html" in self.headers.get("Accept", ""): return self.out(200, PAGE.encode(), "text/html; charset=utf-8")
             return self.out(405, {"error": "POST one JSON-RPC message"}, Allow="POST, OPTIONS")
+        if p == "/read" and S.SCREENS:
+            return self.out(200, S.screen().encode(), "text/html; charset=utf-8", X_Frame_Options="DENY",
+                            Content_Security_Policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'")
         if p == "/healthz-data": return self.out(200, {"version": S.VERSION, "commit": S.PIN["commit"], "ok": S.t_control({}).startswith("OK")})
         self.out(404, {"error": "not found"})
     do_HEAD = do_GET
