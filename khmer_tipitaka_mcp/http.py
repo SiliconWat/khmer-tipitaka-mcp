@@ -2,12 +2,13 @@
 """The hosted form: the same tools over MCP's Streamable HTTP, stateless and read-only. POST one JSON-RPC message to /mcp,
 get one JSON answer. No accounts, no sessions, no cookies; a request's words are never logged.
 
-Guards: a 64 KB body, a 2,000-character string, and 60 calls a minute per address, counted in memory and never written down."""
+Guards: a 64 KB body, a 2,000-character string, and 600 calls a minute per address, counted in
+memory and never written down (high, because an assistant's cloud calls for many people from a few addresses)."""
 import json, os, pickle, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import server as S
 
-MAX_BODY, MAX_TEXT, PER_MIN = 64 * 1024, 2000, int(os.environ.get("PER_MINUTE", "60"))
+MAX_BODY, MAX_TEXT, PER_MIN = 64 * 1024, 2000, int(os.environ.get("PER_MINUTE", "600"))
 _hits, _lock = {}, threading.Lock()
 
 def allowed(ip):

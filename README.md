@@ -25,7 +25,7 @@ https://mcp.siliconwat.com/mcp
 ```
 
 In Claude Code: `claude mcp add --transport http khmer-tipitaka https://mcp.siliconwat.com/mcp`. The same ten tools, read-only,
-60 calls a minute. What you look up is not recorded, nor your address. It runs on Google Cloud.
+up to 600 calls a minute from one address. What you look up is not recorded, nor your address. It runs on Google Cloud.
 
 ## Install
 
