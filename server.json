@@ -7,15 +7,21 @@
     "url": "https://github.com/SiliconWat/khmer-tipitaka-mcp",
     "source": "github"
   },
-  "version": "1.1.0",
+  "version": "1.2.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "khmer-tipitaka-mcp",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "transport": {
         "type": "stdio"
       }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.siliconwat.com/mcp"
     }
   ]
 }

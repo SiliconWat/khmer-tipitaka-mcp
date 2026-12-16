@@ -16,6 +16,17 @@ It lets an AI assistant search, read and cite the Cambodian recension exactly, p
 - **The typing:** Se Mong Ly.
 - **Prepared by:** Silicon Wat℠, with Miss Aquarius℠ (AI collaboration, disclosed).
 
+## Use it without installing anything
+
+Add this address to your AI assistant as a custom connector (no account, free):
+
+```
+https://mcp.siliconwat.com/mcp
+```
+
+In Claude Code: `claude mcp add --transport http khmer-tipitaka https://mcp.siliconwat.com/mcp`. The same ten tools, read-only,
+60 calls a minute. What you look up is not recorded, nor your address. It runs on Google Cloud.
+
 ## Install
 
 Python 3.9+, no dependencies.
@@ -56,7 +67,7 @@ Every tool returns plain text.
   in thousands of places. Those differences are the edition's readings, not errors. This server carries no other edition's text.
 - **Not every page is typed yet** (the Pāli leaf of many volumes is still being typed). A search over an untyped range says so
   instead of returning a zero.
-- **Network:** none, except the first-run download and the `freshness` tool. It stores nothing about you.
+- **Network:** installed on your computer, none except the first-run download and the `freshness` tool. It stores nothing about you.
 
 ## Test
 
