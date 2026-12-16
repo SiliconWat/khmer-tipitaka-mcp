@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from khmer_pali import translit  # noqa: E402  (Khmer-script Pāli → Roman, CC0, from SiliconWat/formal-abhidhamma)
 PIN = json.load(open(os.path.join(HERE, "PINNED.json"), encoding="utf-8"))
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 HUB = "https://huggingface.co"
 CACHE = os.path.expanduser(os.environ.get("KHMER_TIPITAKA_CACHE", "~/.cache/khmer-tipitaka-mcp"))
 CORRECTIONS = os.environ.get("KHMER_TIPITAKA_CORRECTIONS", "")   # the corrected layer's working rows (unreleased)
