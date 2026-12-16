@@ -14,7 +14,7 @@ It lets an AI assistant search, read and cite the Cambodian recension exactly, p
 - **The text:** the Buddhist Institute (ពុទ្ធសាសនបណ្ឌិត្យ), Phnom Penh, whose edition this is. Please credit the Institute's
   edition when you use it.
 - **The typing:** Se Mong Ly.
-- **Prepared by:** Silicon Wat℠, with Miss Aquarius℠ (AI collaboration, disclosed).
+- **Prepared by:** Silicon Wat ℠, with Miss Aquarius℠ (AI collaboration, disclosed).
 
 ## Use it without installing anything
 

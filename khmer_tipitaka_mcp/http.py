@@ -27,7 +27,7 @@ in Pāli and Khmer:</p><p><code>https://mcp.siliconwat.com/mcp</code></p>
 <a href="https://huggingface.co/datasets/siliconwat/khmer-tipitaka-transcription">free for anyone to use</a>. It has typing
 slips, and not every page is typed yet: check the print where it matters.</p>
 <p><strong>Privacy.</strong> We do not record what you look up, or your address. Requests run on Google Cloud. Your AI assistant
-has its own privacy policy.</p><p>Silicon Wat℠ · <a href="mailto:support@siliconwat.dev">support@siliconwat.dev</a></p></html>"""
+has its own privacy policy.</p><p>Silicon Wat ℠ · <a href="mailto:support@siliconwat.dev">support@siliconwat.dev</a></p></html>"""
 
 def too_long(x):
     if isinstance(x, str): return len(x) > MAX_TEXT
