@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from khmer_pali import translit  # noqa: E402  (Khmer-script Pāli → Roman, CC0, from SiliconWat/formal-abhidhamma)
 PIN = json.load(open(os.path.join(HERE, "PINNED.json"), encoding="utf-8"))
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 HUB = "https://huggingface.co"
 CACHE = os.path.expanduser(os.environ.get("KHMER_TIPITAKA_CACHE", "~/.cache/khmer-tipitaka-mcp"))
 CORRECTIONS = os.environ.get("KHMER_TIPITAKA_CORRECTIONS", "")   # the corrected layer's working rows (unreleased)
@@ -110,8 +110,10 @@ SIGN_FIRST = re.compile("([\u17c6\u17c7])([\u17b6-\u17c5])")
 def korder(s):
     """Khmer typed in two orders that render alike: a sign (ំ ះ) before the vowel it follows in Unicode's order (ំា for ាំ;
     4,512 times on 2,312 pages of the 2026-12-14 release). Folded on BOTH sides, so a search finds either; the text itself
-    is never changed."""
-    return SIGN_FIRST.sub(r"\2\1", s)
+    is never changed.
+    ⭐ And one letter under another that prints alike: ្ដ and ្ត (សេចក្តី 46,681 times, សេចក្ដី 6,180, one word). The letter ABOVE still
+    tells Pāli's ṭṭ from tt (វដ្ដ, វត្ត), so words that differ in print stay apart."""
+    return SIGN_FIRST.sub(r"\2\1", s).replace("\u17d2\u178a", "\u17d2\u178f")
 
 def exact_norm(s):
     """Zero-width characters dropped, every whitespace run one space, Khmer sign order folded. Returns (text, line of
@@ -238,7 +240,8 @@ def t_search(a):
             t = cached(exact_text, r); i = t.find(q)
             while i >= 0:
                 total += 1
-                if len(hits) < mx: hits.append(f"{label(r)} line {exact_norm(r["text"])[1][i]} · …{t[max(0, i - 30):i + len(q) + 30]}…")
+                if len(hits) < mx:
+                    line = exact_norm(r["text"])[1][i]; hits.append(f"{label(r)} line {line} · …{t[max(0, i - 30):i + len(q) + 30]}…")
                 i = t.find(q, i + 1)
     scope = f"{len(rs)} pages" + (f", leaf {a['leaf']}" if a.get("leaf") else "") + (f", volumes {a['volumes']}" if a.get("volumes") else "")
     if not total:
@@ -371,6 +374,124 @@ def t_titles(a):
     if not rows: return f"No title matches {q!r}{' in ' + str(a.get('volumes')) if a.get('volumes') else ''}. Titles are read from the typed pages; try `search`."
     return f"{len(rows)} title line(s){', showing ' + str(mx) if len(rows) > mx else ''}:\n" + "\n".join(rows[:mx]) + f"\n{CREDIT}"
 
+# ── what the screens show (1.4.0): the same answers, by page, with the places to mark ──────────────────────────────────
+TAG = re.compile(r"\n?[ \t]*<(?:hr|h|jr)>[ \t]*\n?", re.I)   # the typist's line above the edition's footnotes (6,915 pages; <h> and <jr> are slips for it)
+
+def mapped(text, lo=False):
+    """The text as exact_text (or loose) reads it, with the place in the typed text each character came from."""
+    cs = [(c, i) for i, c in enumerate(text)]
+    if lo:
+        gone = {i for m in re.finditer(r"\([^)]*\)", korder(text)) for i in range(*m.span())}   # korder keeps every length
+        cs = [x for x in cs if x[1] not in gone]
+    k = 0
+    while k < len(cs) - 1:                               # korder, one pair at a time: the sign goes after its vowel
+        if SIGN_FIRST.match(cs[k][0] + cs[k + 1][0]): cs[k], cs[k + 1] = cs[k + 1], cs[k]; k += 1
+        k += 1
+    cs = [("\u178f" if c == "\u178a" and n and cs[n - 1][0] == "\u17d2" else c, i) for n, (c, i) in enumerate(cs)]
+    out, space = [], None
+    for c, i in cs:
+        if lo:
+            if not re.match("[\u200b\u200c\u200d\ufeff\\s។៕៖,]", c): out.append((c, i))
+            continue
+        if c in ZW: continue
+        if c.isspace(): space = i if space is None else space; continue
+        if space is not None and out: out.append((" ", space))
+        space = None; out.append((c, i))
+    return "".join(c for c, _ in out), [i for _, i in out]
+
+def places(text, term, lo=False):
+    """Where the words stand in the typed text: [start, end) pairs. Pāli in Roman letters marks the whole words it touches."""
+    if ROMAN.search(term):
+        q = rfold(term); t, at = "", []
+        for m in re.finditer(r"\S+", text):
+            w = rfold(translit(m[0])); t += w; at += [m.span()] * len(w)
+    else:
+        t, at = mapped(text, lo); at = [(i, i + 1) for i in at]
+        q = loose(term) if lo else exact_text(term)
+    out, i = [], t.find(q) if q else -1
+    while i >= 0:
+        hit = at[i:i + len(q)]; a, b = min(x[0] for x in hit), max(x[1] for x in hit)
+        if out and a < out[-1][1]: out[-1][1] = max(b, out[-1][1])
+        else: out.append([a, b])
+        i = t.find(q, i + len(q))
+    return out
+
+def parts(r, marks=()):
+    """One leaf for a screen: its running header, its words, its footnotes, each with the places marked in it. The words are the
+    typed text itself; only the printed number (shown beside it) and the typist's line above the footnotes are left out."""
+    text, spans, at = r["text"], [], 0
+    lines = [(m.start(), m.end(), m[0].translate({ord(c): None for c in ZW}).strip()) for m in re.finditer(r"[^\n]+", text)]
+    lines = [x for x in lines if x[2]]
+    if printed(r) is not None:
+        at = lines[0][1]; lines = lines[1:]
+        if lines and len(lines[0][2]) <= 100 and not lines[0][2].startswith("["):
+            spans.append(("run", lines[0][0], lines[0][1])); at = lines[0][1]
+    kind = "text"
+    for m in TAG.finditer(text, at): spans.append((kind, at, m.start())); kind, at = "note", m.end()
+    spans.append((kind, at, len(text))); out = []
+    for k, a, b in spans:
+        while a < b and text[a] in "\n \u200b": a += 1
+        while b > a and text[b - 1] in "\n \u200b": b -= 1
+        if a < b: out.append({"kind": k, "text": text[a:b], "marks": [[max(x, a) - a, min(y, b) - a] for x, y in marks if x < b and y > a]})
+    return out
+
+def basket_counts(rs): return {b: sum(1 for r in rs if basket(r["volume"]) == b) for b, _, _ in BASKETS}
+
+def d_results(a):
+    """A search by page, in the edition's order: how many pages in each basket, and ten pages of one basket or all."""
+    term, lo = str(a["term"]), bool(a.get("loose")); out = {"term": term, "loose": lo, "roman": bool(ROMAN.search(term))}
+    q = rfold(term) if out["roman"] else loose(term) if lo else exact_text(term)
+    if len(q) < (4 if out["roman"] else 1): return {**out, "short": True}
+    read = _rom if out["roman"] else lambda r: cached(loose if lo else exact_text, r)
+    found = [r for r in select("pali" if out["roman"] else a.get("leaf"), a.get("volumes")) if q in read(r)]
+    per = basket_counts(found); b = a.get("basket")
+    shown = [r for r in found if not b or basket(r["volume"]) == b]; n = max(0, int(a.get("from") or 0)); rows = []
+    for r in shown[n:n + 10]:
+        t = r["text"]; ms = places(t, term, lo); x, y = ms[0]; i, j = x, y
+        for _ in range(2): i = max(t.rfind(" ", 0, max(i - 1, 0)), t.rfind("\n", 0, max(i - 1, 0))) + 1
+        i = max(i, x - 60)
+        while t[i] in "។ \u200b" and i < x: i += 1
+        while j < len(t) and t[j] != "\n" and (t[j] != " " or j - y < 34) and j - y < 90: j += 1
+        rows.append({"volume": r["volume"], "page": r["page"], "leaf": r["leaf"], "basket": basket(r["volume"]), "printed": printed(r), "places": len(ms),
+                     "line": t[i:j].rstrip(), "marks": [[p - i, min(e, j) - i] for p, e in ms if p >= i and p < j], "cut": [i > 0 and t[i - 1] != "\n", j < len(t) and t[j] != "\n"]})
+    return {**out, "pages": len(found), "volumes": len({r["volume"] for r in found}), "per": per, "basket": b, "of": len(shown), "from": n, "rows": rows}
+
+def d_page(a):
+    """One opening, both leaves in parts, with the words looked for marked where they stand, and the typed openings beside it."""
+    pages = load(); v = int(a["volume"]); ps = sorted({k[1] for k in pages if k[0] == v})
+    if not ps: return {"volume": v, "missing": True}
+    if a.get("printed") is not None:                    # the number people read on the page; a few stand twice in one volume
+        n = int(a["printed"]); same = [p for p in ps if any((v, p, l) in pages and printed(pages[(v, p, l)]) == n for l in LEAVES)]
+        if len(same) != 1: return {"volume": v, "printed": n, "choose": [{"page": p, "run": next((x["text"] for l in LEAVES if (v, p, l) in pages for x in parts(pages[(v, p, l)]) if x["kind"] == "run"), "")} for p in same]}
+        p = same[0]
+    else: p = int(a["page"])
+    out = {"volume": v, "page": p, "basket": basket(v), "prev": max((x for x in ps if x < p), default=None), "next": min((x for x in ps if x > p), default=None)}
+    words = (a.get("words") or "").strip(); n = 0
+    for l in LEAVES:
+        r = pages.get((v, p, l))
+        if not r: continue
+        ms = []
+        if words and not (ROMAN.search(words) and l == "khmer"): ms = places(r["text"], words) or ([] if ROMAN.search(words) else places(r["text"], words, True))
+        n += len(ms); out[l] = parts(r, ms); no = printed(r)
+        if no is not None: out.setdefault("printed", no)
+    if not any(l in out for l in LEAVES): return {**out, "missing": True}
+    if words:
+        out["words"], out["found"] = words, n
+        if not n and not ROMAN.search(words):
+            said = [t_verify({"cite": f"K{v}:{p}", "quote": words, "leaf": l}) for l in LEAVES]
+            out["runs_on"] = any(x.startswith("VERIFIED, SPANS") for x in said)
+            hit = next((m for x in said if x.startswith(("VERIFIED NEARBY", "MOVED")) for m in [re.search(r"the quote is at K(\d+):(\d+)", x)] if m), None)
+            if hit and not out["runs_on"]: out["elsewhere"] = [int(hit[1]), int(hit[2])]
+    return out
+
+def t_screen(a):
+    """JSON as text, for the screen alone: never shown to a person or read as an answer."""
+    return json.dumps(d_results(a) if a.get("term") else d_page(a), ensure_ascii=False, separators=(",", ":"))
+
+def t_show_page(a):
+    w = (a.get("words") or "").strip()
+    return (t_verify({"cite": f"K{int(a['volume'])}:{int(a['page'])}", "quote": w}) + "\n\n" if w and not ROMAN.search(w) else "") + t_page(a)
+
 GAP = "[\\s\u200b\u200c\u200d\ufeff.។៕៖,\\-–—]*"
 _corr = None
 def corrections():
@@ -466,20 +587,26 @@ ARGS = {"term": "The words to find: Khmer script, or Pāli in Roman letters", "l
 for _, _, schema in TOOLS.values():
     for k, p in schema["properties"].items(): schema["properties"][k] = {**p, "description": ARGS[k]}
 
-# Screens inside the chat (MCP Apps). ⏳ On a test address only, with SCREENS=test, until the first one is proven on phones.
-SCREENS = os.environ.get("SCREENS", "")
-APP_MIME, PAGE_URI = "text/html;profile=mcp-app", "ui://khmer-tipitaka/page-test1.html"
+# Screens inside the chat (MCP Apps), drawn by one file that is also the web page /read. The text tools stay text alone: an assistant
+# searches many times before it answers, and a screen each time would bury the chat. Two tools are asked for by name, and one feeds them.
+APP_MIME = "text/html;profile=mcp-app"
 def screen():
-    h = open(os.path.join(HERE, "screens", "page.html"), encoding="utf-8").read()
-    return h.replace('"use strict";', '"use strict";window.SCREEN_TEST=true;', 1) if SCREENS == "test" else h
-if SCREENS:
-    TOOLS["show_page"] = (t_page, "Show one page of the Khmer Tipiṭaka on a screen in the chat, Pāli beside Khmer. Use it when a person asks to see or open a page.",
-                          {**S(volume={**INT, "description": ARGS["volume"]}, page={**INT, "description": ARGS["page"]}), "required": ["volume", "page"]})
+    with open(os.path.join(HERE, "screens", "screen.html"), encoding="utf-8") as f: return f.read()
+APP_URI = "ui://khmer-tipitaka/screen-" + hashlib.sha256(screen().encode()).hexdigest()[:10] + ".html"   # clients keep a copy: new words, new address
+WORDS = {**STR, "description": "The exact words to mark on the page, in Khmer script or Roman-letter Pāli"}
+TOOLS["show_page"] = (t_show_page, "Show a page of the Khmer Tipiṭaka to the person, on a screen in the chat: Khmer and Pāli, with `words` marked where they stand. Call it when they ask to see, open or read a page, or to see where a quote stands. Find the page with `search`, `titles` or `verify` first.",
+                      {**S(volume={**INT, "description": ARGS["volume"]}, page={**INT, "description": ARGS["page"]}, words=WORDS), "required": ["volume", "page"]})
+TOOLS["show_results"] = (t_search, "Show the person, on a screen in the chat, every page where the words stand; a tap opens the page. Call it once, with the words that answered, when they ask where something is said. Use `search` for your own looking.",
+                         {**S(**{k: {**v, "description": ARGS[k]} for k, v in {"term": STR, "leaf": STR, "volumes": STR, "loose": BOOL}.items()}), "required": ["term"]})
+TOOLS["screen"] = (t_screen, "For the screen itself: the parts of a page or of a list of results. Not an answer for a person.",
+                   S(term=STR, leaf=STR, volumes=STR, loose=BOOL, basket=STR, volume=INT, page=INT, printed=INT, words=STR, **{"from": INT}))
+TITLES.update(show_page="Show a page", show_results="Show where the words stand", screen="The screen's own reader")
 
 def tool_entry(n, d, s):
     e = {"name": n, "title": TITLES[n], "description": d, "inputSchema": s,
          "annotations": {"title": TITLES[n], "readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": n == "freshness"}}
-    if n == "show_page": e["_meta"] = {"ui": {"resourceUri": PAGE_URI}, "ui/resourceUri": PAGE_URI}
+    if n in ("show_page", "show_results"): e["_meta"] = {"ui": {"resourceUri": APP_URI}, "ui/resourceUri": APP_URI}
+    if n == "screen": e["_meta"] = {"ui": {"resourceUri": APP_URI, "visibility": ["app"]}, "ui/resourceUri": APP_URI, "openai/widgetAccessible": True, "openai/visibility": "private"}
     return e
 
 # ── MCP stdio loop ─────────────────────────────────────────────────────────────────────────────
@@ -494,18 +621,19 @@ def handle(msg):
     if i is None: return
     if meth == "initialize":
         return reply(i, {"protocolVersion": p.get("protocolVersion", "2025-06-18"),
-                         "capabilities": {"tools": {}, **({"resources": {}, "extensions": {"io.modelcontextprotocol/ui": {"mimeTypes": [APP_MIME]}}} if SCREENS else {})},
+                         "capabilities": {"tools": {}, "resources": {}, "extensions": {"io.modelcontextprotocol/ui": {"mimeTypes": [APP_MIME]}}},
                          "serverInfo": {"name": "khmer-tipitaka", "version": VERSION},
                          "instructions": "The Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly; CC0). Run `control` before trusting a zero; read `page` before citing; cite K<volume>:<page> with the leaf. It is a transcription with typing slips: where it matters, check the print. Differences from the CST are the Cambodian edition's readings, never errors. Credit the Institute's edition and Se Mong Ly."})
     if meth == "ping": return reply(i, {})
     if meth == "tools/list":
         return reply(i, {"tools": [tool_entry(n, d, s) for n, (_, d, s) in TOOLS.items()]})
-    if SCREENS and meth == "resources/list":
-        return reply(i, {"resources": [{"uri": PAGE_URI, "name": "page", "title": "A page of the Khmer Tipiṭaka", "mimeType": APP_MIME}]})
-    if SCREENS and meth == "resources/templates/list": return reply(i, {"resourceTemplates": []})
-    if SCREENS and meth == "resources/read":
-        if p.get("uri") != PAGE_URI: return reply(i, error={"code": -32002, "message": "no such resource"})
-        return reply(i, {"contents": [{"uri": PAGE_URI, "mimeType": APP_MIME, "text": screen(), "_meta": {"ui": {"prefersBorder": True}}}]})
+    if meth == "resources/list":
+        return reply(i, {"resources": [{"uri": APP_URI, "name": "screen", "title": "The Khmer Tipiṭaka: a page, or where the words stand", "mimeType": APP_MIME}]})
+    if meth == "resources/templates/list": return reply(i, {"resourceTemplates": []})
+    if meth == "resources/read":
+        if not re.fullmatch(r"ui://khmer-tipitaka/(screen|page)-\w+\.html", str(p.get("uri"))):   # (an older address gets today's screen)
+            return reply(i, error={"code": -32002, "message": "no such resource"})
+        return reply(i, {"contents": [{"uri": p["uri"], "mimeType": APP_MIME, "text": screen(), "_meta": {"ui": {"prefersBorder": True, "permissions": {"clipboardWrite": {}}}}}]})
     if meth == "tools/call":
         name, args = p.get("name"), p.get("arguments") or {}
         if name not in TOOLS: return reply(i, error={"code": -32602, "message": f"unknown tool {name}"})

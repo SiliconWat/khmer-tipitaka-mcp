@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Khmer Tipiṭaka, as typed from the printed edition</title>
+<meta name="description" content="Read the Khmer Tipiṭaka page by page, Khmer beside Pāli, as typed from the Buddhist Institute’s printed edition. Free for anyone to use.">
+<meta property="og:type" content="website"><meta property="og:title" content="The Khmer Tipiṭaka, page by page"><meta property="og:description" content="Khmer beside Pāli, as typed from the Buddhist Institute’s printed edition.">
+<meta property="og:image" content="https://siliconwat.com/og.png"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="https://siliconwat.com/assets/apple-touch-icon.png">
+<!-- One file, two places: a screen inside an AI assistant's chat (MCP Apps) and a page at /read. On it: the typed text and our own
+     labels, nothing a model wrote. Every word is set as text, never as HTML. It loads nothing from outside, fonts included. -->
+<style>
+:root{--bg:#fcfbfe; --surface:#f4f1fb; --surface-2:#ebe7f5; --line:rgba(20,16,30,0.12); --line-strong:rgba(20,16,30,0.28);
+  --ink:#16141c; --ink-dim:#5b5766; --scrim:rgba(20,16,30,0.4); --accent:#c2410c; --accent-ink:#ffffff;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Khmer Sangam MN","Noto Sans Khmer","Khmer OS","Leelawadee UI",sans-serif;
+  --page:"Khmer Sangam MN","Noto Serif Khmer","Noto Sans Khmer","Khmer OS","Leelawadee UI",system-ui,serif;}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0a0f; --surface:#17171d; --surface-2:#1f1f27; --line:rgba(255,255,255,0.08); --line-strong:rgba(255,255,255,0.18);
+  --ink:#f5f5f7; --ink-dim:#9b9ba5; --scrim:rgba(6,6,10,0.72); --accent:#fdba74; --accent-ink:#0a0a0f}
+[hidden]{display:none!important}*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}body{color:var(--ink);font:16px/1.5 var(--ui);-webkit-text-size-adjust:100%}
+:lang(km) body,html[lang=km] body{line-height:1.75}
+svg{flex:none}button,input{font:inherit;color:inherit}button{background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+main{display:flex;flex-direction:column;padding:14px}
+html[data-place=full] main,html[data-place=web] main{min-height:100vh;min-height:100dvh;padding:14px 16px 0;max-width:1152px;margin:0 auto}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.id{display:flex;gap:9px;min-width:0}.id h1{font-size:15px;line-height:1.35;margin:0}.id span{display:block;font-size:13px;line-height:1.45;color:var(--ink-dim)}html[lang=km] .id h1{line-height:1.6}
+.ctl{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:99px;padding:2px;white-space:nowrap;flex:none}
+.seg button{border:0;min-height:32px;min-width:32px;padding:0 11px;border-radius:99px;font-size:13px;color:var(--ink-dim)}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg.lf button{min-height:38px;padding:0 18px;font-size:15px}.seg.lf [aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.round{display:grid;place-items:center;width:40px;height:40px;border:1px solid var(--line-strong);border-radius:50%;padding:0}
+.where{margin:14px 0 10px}.where h2{font-size:16px;line-height:1.4;margin:0}.where div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}.c{font-size:13px;color:var(--ink-dim)}html[lang=km] .where h2{line-height:1.7}
+.only{font-size:14px;color:var(--ink-dim);margin:-4px 0 10px}.say{margin:14px 0 0;color:var(--ink-dim)}
+.ok{display:flex;gap:8px;align-items:flex-start;font-size:15px;font-weight:600;margin:14px 0 -4px}.ok svg{color:var(--accent);margin-top:3px}
+.leaf{border-top:1px solid var(--line);padding-top:10px;min-width:0}.leaf h3{display:none;font-size:13px;font-weight:600;color:var(--accent);margin:0 0 4px}
+.run{text-align:center;font:14px/1.8 var(--page);color:var(--ink-dim);margin:0 0 8px}
+.txt{font:400 18px/2 var(--page);white-space:pre-wrap;overflow-wrap:anywhere}.txt .p{display:block;height:.5em}.txt.pali{font-size:17px}
+.note{border-top:1px solid var(--line-strong);margin-top:14px;padding-top:8px;font:400 14px/1.9 var(--page);color:var(--ink-dim);white-space:pre-wrap;overflow-wrap:anywhere}.note+.note{border:0;margin:0;padding-top:2px}
+mark{background:color-mix(in oklab,var(--accent) 22%,transparent);color:inherit;border-radius:4px;padding:2px 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cut{position:relative}.cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:44px;background:linear-gradient(transparent,var(--bg));pointer-events:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line-strong);border-radius:12px;padding:0 14px;font-size:15px;font-weight:600}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.row{display:flex;gap:8px;margin-top:10px}.row .btn{flex:1}
+.cite,.credit{font-size:13px;line-height:1.6;color:var(--ink-dim);margin:14px 0 0}.credit{font-size:12.5px;margin-top:12px}.draft{font-size:12.5px;color:var(--ink-dim);margin:8px 0 0}
+.nav{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin-top:auto;padding:14px 0}.nav .btn{padding:0 8px;background:var(--bg)}
+html[data-place=full] .nav,html[data-place=web] .nav{position:sticky;bottom:0;background:var(--bg);padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.back{display:flex;align-items:center;gap:6px;border:0;padding:0 8px 0 0;min-height:40px;color:var(--ink-dim);font-size:15px;margin:6px 0 -8px;align-self:flex-start}
+.q{margin:14px 0 2px;font:600 18px/1.9 var(--page);overflow-wrap:anywhere}.count{font-size:15px;color:var(--ink-dim);margin:0 0 10px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 4px}.chip{min-height:36px;border:1px solid var(--line-strong);border-radius:99px;padding:0 9px;font-size:13.5px;white-space:nowrap}.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hit{display:grid;width:100%;text-align:left;grid-template-columns:1fr 18px;gap:8px;align-items:center;border:0;border-top:1px solid var(--line);padding:11px 0}
+.hit .w{display:block;font-size:13.5px;color:var(--ink-dim)}.hit .l{display:block;font:400 17px/1.95 var(--page);overflow-wrap:anywhere}.hit svg{color:var(--ink-dim)}
+dialog{border:0;color:var(--ink);background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;margin:auto auto 0;border-radius:20px 20px 0 0;padding:18px 16px 20px;box-shadow:0 -10px 36px var(--scrim)}dialog::backdrop{background:var(--scrim)}
+dialog .top h2{font-size:18px;margin:0}.lab{display:block;font-size:14px;color:var(--ink-dim);margin:16px 0 6px}
+.vols{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.vols button{min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:15px;padding:0}.vols [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.field{width:100%;min-height:48px;border:1px solid var(--line-strong);border-radius:12px;padding:0 14px;font-size:17px;background:var(--bg)}
+.foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:12px 0 18px;font-size:13px;color:var(--ink-dim)}.foot a{color:inherit}.sm{font-size:.6em;vertical-align:.55em;line-height:0}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:8px 16px;font-size:14px;white-space:nowrap}
+.dots{display:flex;gap:6px;padding:26px 0;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:b 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}@keyframes b{50%{transform:translateY(-6px)}}@media(prefers-reduced-motion:reduce){.dots i{animation:none}}
+@media(min-width:640px){.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}.leaf[hidden]{display:block!important}.two .leaf h3{display:block}.seg.leafs{display:none}main{padding:18px 20px}dialog{margin:auto;border-radius:20px}}
+</style></head><body><template id="icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2.2"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4.5"/></g></svg></template><main id="app"></main><dialog id="go"></dialog><div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const chat=window.parent!==window, root=document.documentElement, app=document.getElementById("app"), dlg=document.getElementById("go"), wait=new Map();
+let ctx={}, n=0, km=false, turn=0, st={view:"wait"}, full=false, whole=false, theme="system";
+const keep=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{return null}};
+const L=(e,k)=>km?k:e, num=(x)=>km?String(x).replace(/\d/g,(d)=>"០១២៣៤៥៦៧៨៩"[d]):String(x), wide=matchMedia("(min-width:640px)"), dark=matchMedia("(prefers-color-scheme:dark)");
+const BASKET={vinaya:["Vinaya","វិន័យបិដក",1,13],sutta:["Sutta","សុត្តន្តបិដក",14,77],abhidhamma:["Abhidhamma","អភិធម្មបិដក",78,110]};
+const ICON={back:"M15 5 8 12l7 7",next:"m9 5 7 7-7 7",tick:"m5 12.5 4.5 4.5L19 7.5",wide:"M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7",list:"M4 6h16M4 12h16M4 18h10",copy:"M9 9h12v12H9zM5 15V3h10",share:"M12 15V3m0 0L7 8m5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7",close:"M6 6l12 12M18 6 6 18"};
+const ic=(d)=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),p=document.createElementNS("http://www.w3.org/2000/svg","path");for(const [k,v] of Object.entries({width:18,height:18,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round","aria-hidden":"true"}))s.setAttribute(k,v);p.setAttribute("d",ICON[d]);s.append(p);return s};
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const [k,v] of Object.entries(attrs||{})){if(v===undefined||v===false)continue;if(k.startsWith("on"))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v===true?"":v)}e.append(...kids.flat().filter((x)=>x!==null&&x!==undefined&&x!==false&&x!==""));return e}
+const press=(on,label,click,cls)=>h("button",{type:"button","aria-pressed":String(!!on),onclick:click,class:cls},label);
+const btn=(kids,click,cls,label,off)=>h("button",{type:"button",class:"btn "+(cls||""),onclick:click,"aria-label":label,disabled:off},kids);
+
+/* ── the chat, or the web ── */
+function post(m){window.parent.postMessage(m,"*")}
+function ask(method,params){const id=++n;post({jsonrpc:"2.0",id,method,params});return new Promise((ok,no)=>{wait.set(id,{ok,no});setTimeout(()=>{if(wait.delete(id))no(new Error("no answer"))},45000)})}
+addEventListener("message",(e)=>{if(!chat||e.source!==window.parent)return;const m=e.data;if(!m||m.jsonrpc!=="2.0")return;
+  if(m.id!==undefined&&!m.method){const w=wait.get(m.id);if(w){wait.delete(m.id);m.error?w.no(new Error(m.error.message)):w.ok(m.result)}return}
+  if(m.method==="ui/notifications/tool-input")start(m.params&&m.params.arguments||{});
+  else if(m.method==="ui/notifications/host-context-changed"){Object.assign(ctx,m.params||{});full=ctx.displayMode==="fullscreen";look();draw()}
+  else if(m.id!==undefined)post(m.method==="ping"||m.method==="ui/resource-teardown"?{jsonrpc:"2.0",id:m.id,result:{}}:{jsonrpc:"2.0",id:m.id,error:{code:-32601,message:"not here"}})});
+async function read(args){let r;
+  if(chat)r=await ask("tools/call",{name:"screen",arguments:args});
+  else{const x=await fetch("/mcp",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json, text/event-stream"},body:JSON.stringify({jsonrpc:"2.0",id:++n,method:"tools/call",params:{name:"screen",arguments:args}})});if(!x.ok)throw new Error(x.status);r=(await x.json()).result}
+  if(!r||r.isError)throw new Error("refused");return JSON.parse(r.content[0].text)}
+function start(a){if(a.term)results({term:String(a.term),leaf:a.leaf,volumes:a.volumes&&String(a.volumes),loose:a.loose||undefined});else if(a.volume)page({volume:+a.volume,page:a.page===undefined?undefined:+a.page,words:a.words||undefined},true)}
+async function load(args,then,again){const my=++turn;const was=st;st={view:"wait"};if(was.view==="wait"||!was.view)draw();
+  const slow=setTimeout(()=>{if(my===turn)draw()},250);
+  try{const d=await read(args);if(my!==turn)return;clearTimeout(slow);then(d)}catch{if(my!==turn)return;clearTimeout(slow);st={view:"failed",again}}draw();if(full||!chat)scrollTo(0,0)}
+let list=null;
+function results(q){load({...q},(d)=>{list={q,d};st={view:"results"};at()},()=>results(q))}
+function page(q,asked){const from=!asked&&list?list:null;load({...q},(d)=>{if(d.choose)st={view:"choose",d};else st={view:"page",d,asked:asked&&!!q.words,from};at()},()=>page(q,asked))}
+function at(){if(chat)return;const u=new URLSearchParams();if(st.view==="results"){u.set("q",list.q.term);if(list.q.basket)u.set("basket",list.q.basket)}else if(st.d&&st.d.page!==undefined){u.set("v",st.d.volume);u.set("p",st.d.page);if(st.d.words)u.set("words",st.d.words)}const now=new URLSearchParams(location.search).toString();if(now!==u.toString())history[now?"pushState":"replaceState"](null,"","?"+u)}
+function open(){const u=new URLSearchParams(location.search);if(u.get("q"))results({term:u.get("q"),basket:u.get("basket")||undefined});else page({volume:+u.get("v")||14,page:+(u.get("p")??1),words:u.get("words")||undefined},true)}
+
+/* ── parts of the screen ── */
+const place=(r)=>L(BASKET[r.basket][0]+" · Volume "+r.volume+(r.printed!==undefined&&r.printed!==null?" · page "+r.printed:""),BASKET[r.basket][1]+" · ភាគ "+num(r.volume)+(r.printed!==undefined&&r.printed!==null?" · ទំព័រ "+num(r.printed):""));
+const ref=(d)=>"K"+d.volume+":"+d.page;
+function marked(text,marks,breaks){const out=[];let c=0;const put=(s)=>{if(!breaks){out.push(s);return}s.split(/\n[ \u200b]*\n\s*/).forEach((x,i)=>{if(i)out.push(h("i",{class:"p"}));out.push(x)})};
+  for(const [a,b] of marks){put(text.slice(c,a));out.push(h("mark",{},text.slice(a,b)));c=b}put(text.slice(c));return out}
+function leaf(d,which,short){const ps=d[which],pali=which==="pali",box=h("section",{class:"leaf",lang:pali?"pi-Khmr":"km"},h("h3",{lang:km?"km":"en"},pali?L("Pāli","បាលី"):L("Khmer","ខ្មែរ")));
+  if(short){const p=ps.find((x)=>x.marks.length)||ps.find((x)=>x.kind==="text")||ps[0],m=p.marks,sp=(i)=>{const k=p.text.lastIndexOf(" ",i);return k<0?0:k+1};
+    let a=m.length?sp(Math.max(0,m[0][0]-14)):0;if(m.length&&m[0][0]-a>90)a=m[0][0];
+    let z=m.length?Math.max(m[0][1]+170,Math.min(m[m.length-1][1]+60,a+420)):280;z=z>=p.text.length?p.text.length:Math.max(p.text.lastIndexOf(" ",z),m.length?m[0][1]:200);
+    const ms=m.filter((x)=>x[1]<=z).map((x)=>[x[0]-a,x[1]-a]);box.append(h("div",{class:z<p.text.length?"cut":""},h("div",{class:"txt "+which},a>0?"… ":"",marked(p.text.slice(a,z),ms,true))));return box}
+  for(const p of ps)box.append(p.kind==="run"?h("p",{class:"run"},marked(p.text,p.marks)):h("div",{class:p.kind==="note"?"note":"txt "+which},marked(p.text,p.marks,p.kind!=="note")));
+  return box}
+const credit=()=>h("p",{class:"credit"},L("The Buddhist Institute’s edition, Phnom Penh, 1927–69 · typed by Se Mong Ly · free for anyone to use","បោះពុម្ពដោយពុទ្ធសាសនបណ្ឌិត្យ ភ្នំពេញ ១៩២៧–១៩៦៩ · វាយដោយ លី ម៉ុង សែ · ឥតគិតថ្លៃសម្រាប់មនុស្សគ្រប់គ្នា"));
+const cite=(d)=>L("The Buddhist Institute edition of the Tipiṭaka (Phnom Penh, 1927–69), volume "+d.volume+(d.printed!==undefined?", page "+d.printed:"")+". Typed by Se Mong Ly. ("+ref(d)+")","ព្រះត្រៃបិដក បោះពុម្ពរបស់ពុទ្ធសាសនបណ្ឌិត្យ (ភ្នំពេញ ១៩២៧–១៩៦៩) ភាគ "+num(d.volume)+(d.printed!==undefined?" ទំព័រ "+num(d.printed):"")+"។ វាយដោយ លី ម៉ុង សែ។ ("+ref(d)+")");
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>{e.hidden=true},2400)}
+async function copy(text,done){try{await navigator.clipboard.writeText(text);return toast(done)}catch{}
+  const a=h("textarea",{readonly:true,style:"position:fixed;top:0;opacity:0;font-size:16px"});a.value=text;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch{}a.remove();if(ok)return toast(done);
+  const c=document.getElementById("cite");if(c){c.hidden=false;const r=document.createRange();r.selectNodeContents(c);const s=getSelection();s.removeAllRanges();s.addRange(r);toast(L("Selected. Copy it from here.","បានជ្រើស។ សូមចម្លងពីទីនេះ។"))}}
+const copyBtn=(d)=>btn([ic("copy"),L("Copy the citation","ចម្លងឯកសារយោង")],()=>copy(cite(d),L("Citation copied","បានចម្លងឯកសារយោង")));
+async function grow(){if(chat&&(ctx.availableDisplayModes||[]).includes("fullscreen")){try{const r=await ask("ui/request-display-mode",{mode:"fullscreen"});ctx.displayMode=r.mode;full=r.mode==="fullscreen"}catch{}}whole=true;look();draw()}
+const big=()=>!chat||full||whole;
+
+/* ── the views ── */
+const VIEW={
+  wait:()=>[h("div",{class:"dots",role:"status","aria-label":L("Opening","កំពុងបើក")},h("i"),h("i"),h("i"))],
+  failed:()=>[h("p",{class:"say"},L("The page did not open. Please try again.","ទំព័រមិនបានបើកទេ។ សូមសាកម្តងទៀត។")),h("div",{class:"row"},btn(L("Try again","សាកម្តងទៀត"),()=>st.again(),"main"))],
+  results:()=>{const {q,d}=list,all=big(),head=h("p",{class:"q",lang:d.roman?"pi-Latn":"km"},"“"+d.term+"”");
+    if(d.short)return [head,h("p",{class:"count"},L("These words are too short to look for.","ពាក្យនេះខ្លីពេក មិនអាចស្វែងរកបានទេ។")),credit()];
+    if(!d.pages)return [head,h("p",{class:"count"},L("These words are on no typed page.","ពាក្យទាំងនេះ មិនមាននៅលើទំព័រដែលបានវាយណាមួយទេ។")),h("p",{class:"c"},L("Other words may find it. Not every page of the edition is typed yet.","ពាក្យផ្សេងអាចរកឃើញ។ ទំព័រខ្លះនៃការបោះពុម្ពនេះ មិនទាន់បានវាយនៅឡើយទេ។")),credit()];
+    const chips=[[undefined,L("All","ទាំងអស់"),d.pages],...Object.entries(BASKET).filter(([k])=>d.per[k]).map(([k,b])=>[k,L(b[0],b[1]),d.per[k]])];
+    return [head,h("p",{class:"count"},L("On "+d.pages+" typed page"+(d.pages>1?"s":"")+", in "+d.volumes+" volume"+(d.volumes>1?"s":"")+".","មាននៅលើទំព័រដែលបានវាយ ចំនួន "+num(d.pages)+" ក្នុង "+num(d.volumes)+" ភាគ។")),
+      chips.length>2&&h("div",{class:"chips"},chips.map(([k,l,c])=>press((d.basket||undefined)===k,l+" "+num(c),()=>results({...q,basket:k}),"chip"))),
+      h("div",{},(all?d.rows:d.rows.slice(0,2)).map((r)=>h("button",{type:"button",class:"hit",onclick:()=>page({volume:r.volume,page:r.page,words:d.term})},h("span",{},h("span",{class:"w"},place(r)+(r.leaf==="pali"?" · "+L("Pāli","បាលី"):"")+(r.places>1?" · "+L(r.places+" places",num(r.places)+" កន្លែង"):"")),h("span",{class:"l",lang:r.leaf==="pali"?"pi-Khmr":"km"},r.cut[0]?"… ":"",marked(r.line,r.marks),r.cut[1]?" …":"")),ic("next")))),
+      !all&&d.of>2?h("div",{class:"row"},btn([ic("wide"),L("See all "+d.of+" pages","មើលទំព័រទាំង "+num(d.of))],grow,"main")):all&&d.rows.length<d.of?h("div",{class:"row"},btn(L("Show more","បង្ហាញបន្ថែម"),more,"more")):null,credit()]},
+  choose:()=>{const d=st.d;return [h("p",{class:"say"},d.choose.length?L("Two pages in volume "+d.volume+" carry the number "+d.printed+". Which one?","ក្នុងភាគ "+num(d.volume)+" មានទំព័រច្រើនជាងមួយ ដែលមានលេខ "+num(d.printed)+"។ តើទំព័រមួយណា?"):L("No typed page in volume "+d.volume+" carries the number "+d.printed+".","ក្នុងភាគ "+num(d.volume)+" គ្មានទំព័រដែលបានវាយ មានលេខ "+num(d.printed)+" ទេ។")),
+      h("div",{},d.choose.map((x)=>h("button",{type:"button",class:"hit",onclick:()=>page({volume:d.volume,page:x.page})},h("span",{},h("span",{class:"w"},ref({volume:d.volume,page:x.page})),h("span",{class:"l",lang:"km"},x.run)),ic("next")))),h("div",{class:"row"},btn([ic("list"),L("Go to a page","ទៅកាន់ទំព័រ")],()=>pick(d.volume),"main")),credit()]},
+  page:()=>{const d=st.d,all=big(),two=d.khmer&&d.pali,out=[];
+    if(d.missing)return [h("p",{class:"say"},L("This page is not typed yet.","ទំព័រនេះ មិនទាន់បានវាយនៅឡើយទេ។")),h("div",{class:"row"},btn([ic("list"),L("Go to a page","ទៅកាន់ទំព័រ")],()=>pick(BASKET.vinaya&&d.volume<=110&&d.volume>0?d.volume:14),"main")),credit()];
+    if(!st.leaf)st.leaf=d.khmer&&(d.khmer.some((x)=>x.marks.length)||!d.pali||!d.pali.some((x)=>x.marks.length))?"khmer":"pali";
+    if(st.from)out.push(h("button",{type:"button",class:"back",onclick:()=>{turn++;list=st.from;st={view:"results"};at();draw()}},ic("back"),L("Results","លទ្ធផល")));
+    if(st.asked)out.push(h("div",{class:"ok"},d.found?ic("tick"):null,h("span",{},d.found?L("These words are on this page.","ពាក្យទាំងនេះ មាននៅលើទំព័រនេះ។"):d.runs_on?L("These words run on from one page to the next here.","ពាក្យទាំងនេះ បន្តពីទំព័រនេះទៅទំព័របន្ទាប់។"):L("These words are not on this page.","ពាក្យទាំងនេះ មិនមាននៅលើទំព័រនេះទេ។"))));
+    if(st.asked&&d.elsewhere)out.push(h("div",{class:"row"},btn([L("They are at K"+d.elsewhere[0]+":"+d.elsewhere[1],"វានៅ K"+d.elsewhere[0]+":"+d.elsewhere[1]),ic("next")],()=>page({volume:d.elsewhere[0],page:d.elsewhere[1],words:d.words},true))));
+    const sw=two&&h("span",{class:"seg lf leafs"},press(st.leaf==="khmer",L("Khmer","ខ្មែរ"),()=>{st.leaf="khmer";draw()}),press(st.leaf==="pali",L("Pāli","បាលី"),()=>{st.leaf="pali";draw()}));
+    out.push(h("div",{class:"where"},h("h2",{},place(d)),h("div",{},h("span",{class:"c"},ref(d)),sw)));
+    if(!two)out.push(h("p",{class:"only"},d.khmer?L("Only the Khmer of this page is typed so far.","ទំព័រនេះ មានតែភាសាខ្មែរប៉ុណ្ណោះ ដែលបានវាយរហូតមកដល់ពេលនេះ។"):L("Only the Pāli of this page is typed so far.","ទំព័រនេះ មានតែភាសាបាលីប៉ុណ្ណោះ ដែលបានវាយរហូតមកដល់ពេលនេះ។")));
+    const short=!all&&!wide.matches,ls=["pali","khmer"].filter((x)=>d[x]).map((x)=>{const e=leaf(d,x,short);if(two&&x!==st.leaf)e.hidden=true;return e});
+    out.push(h("div",{class:two?"two":""},ls));
+    if(short)out.push(h("div",{class:"row"},btn([ic("wide"),L("Read the whole page","អានទំព័រទាំងមូល")],grow,"main")));
+    out.push(h("p",{class:"cite",id:"cite",hidden:short},cite(d)),h("div",{class:"row"},copyBtn(d)));
+    if(short)out.push(credit());
+    else out.push(h("div",{class:"nav"},btn(ic("back"),()=>turnTo(d.prev),"",L("The page before","ទំព័រមុន"),d.prev===null),btn([ic("list"),L("Volume "+d.volume+(d.printed!==undefined?" · page "+d.printed:""),"ភាគ "+num(d.volume)+(d.printed!==undefined?" · ទំព័រ "+num(d.printed):""))],()=>pick(d.volume,d.printed),"",L("Go to a page","ទៅកាន់ទំព័រ")),btn(ic("next"),()=>turnTo(d.next),"",L("The next page","ទំព័របន្ទាប់"),d.next===null)));
+    return out}};
+function turnTo(p){const v=st.d.volume,side=st.leaf,from=st.from;load({volume:v,page:p},(d)=>{st={view:"page",d,from,leaf:d[side]?side:undefined};at()},()=>page({volume:v,page:p}))}
+async function more(e){const b=e.currentTarget,l=list;b.disabled=true;b.replaceChildren(h("span",{class:"dots",style:"padding:0"},h("i"),h("i"),h("i")));try{const d=await read({...l.q,from:l.d.rows.length});if(list!==l)return;l.d.rows.push(...d.rows)}catch{toast(L("Please try again.","សូមសាកម្តងទៀត។"))}draw()}
+function pick(v,p){let b=Object.keys(BASKET).find((k)=>v>=BASKET[k][2]&&v<=BASKET[k][3]),all=false;const f=h("input",{class:"field",id:"pn",inputmode:"numeric",autocomplete:"off",maxlength:4});f.value=p===undefined||p===null?"":num(p);
+  const go=(e)=>{e.preventDefault();const x=parseInt(f.value.replace(/[០-៩]/g,(c)=>"០១២៣៤៥៦៧៨៩".indexOf(c)),10);if(!(x>=0)){f.focus();return}dlg.close();page({volume:v,printed:x})};
+  const show=()=>{const [,,a,z]=BASKET[b];if(v<a||v>z)v=a;const last=all||v>a+20?z:Math.min(z,a+20);
+    dlg.replaceChildren(h("form",{onsubmit:go},h("div",{class:"top"},h("h2",{},L("Go to a page","ទៅកាន់ទំព័រ")),h("button",{type:"button",class:"round",onclick:()=>dlg.close(),"aria-label":L("Close","បិទ")},ic("close"))),
+      h("span",{class:"seg lf",style:"margin-top:12px"},Object.keys(BASKET).map((k)=>press(k===b,L(BASKET[k][0],BASKET[k][1].replace("បិដក","")),()=>{b=k;all=false;show()}))),
+      h("span",{class:"lab"},L("Volume ("+a+" to "+z+")","ភាគ ("+num(a)+" ដល់ "+num(z)+")")),h("div",{class:"vols"},Array.from({length:last-a+1},(_,i)=>press(a+i===v,num(a+i),()=>{v=a+i;f.value="";show();f.focus()}))),
+      last<z&&h("div",{class:"row"},btn(L("Show volumes "+(last+1)+" to "+z,"បង្ហាញភាគ "+num(last+1)+" ដល់ "+num(z)),()=>{all=true;show()})),
+      h("label",{class:"lab",for:"pn"},L("The page number printed on the page","លេខទំព័រដែលបោះពុម្ពនៅលើទំព័រ")),f,h("div",{class:"row"},h("button",{type:"submit",class:"btn main"},L("Open the page","បើកទំព័រ")))))};
+  show();dlg.showModal()}
+async function share(){const u=location.href;try{if(navigator.share){await navigator.share({title:document.title,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}copy(u,L("Link copied","បានចម្លងតំណ"))}
+function look(){const t=chat?ctx.theme:theme==="system"?(dark.matches?"dark":"light"):theme;root.dataset.theme=t==="dark"||(!t&&dark.matches)?"dark":"light";root.dataset.place=chat?(full?"full":"chat"):"web";root.lang=km?"km":"en";const i=ctx.safeAreaInsets;if(i)document.body.style.padding=[i.top,i.right,i.bottom,i.left].map((x)=>(x||0)+"px").join(" ")}
+function draw(){const say=(k)=>{km=k;keep("lang",k?"km":"en");look();draw()};
+  app.replaceChildren(h("div",{class:"top"},h("div",{class:"id"},document.getElementById("icon").content.cloneNode(true),h("div",{},h("h1",{},L("The Khmer Tipiṭaka","ព្រះត្រៃបិដកខ្មែរ")),h("span",{},L("As typed from the printed edition","ដូចដែលបានវាយចេញពីច្បាប់បោះពុម្ព")))),h("div",{class:"ctl"},h("span",{class:"seg"},press(!km,"EN",()=>say(false)),press(km,"ខ្មែរ",()=>say(true))),!chat&&h("button",{type:"button",class:"round",onclick:share,"aria-label":L("Share","ចែករំលែក")},ic("share")))),
+    ...VIEW[st.view]().flat().filter(Boolean),...(km?[h("p",{class:"draft"},"ភាសាខ្មែរនៃប៊ូតុង និងស្លាក៖ សេចក្តីព្រាងរបស់យើង មិនទាន់បានពិនិត្យ")]:[]),
+    ...(chat?[]:[h("footer",{class:"foot"},h("span",{},h("a",{href:"https://siliconwat.com/"},"Silicon Wat"),h("span",{class:"sm"},"℠")," · ",L("What you look up is not recorded.","អ្វីដែលអ្នកស្វែងរក មិនត្រូវបានកត់ត្រាទុកទេ។")),h("span",{class:"seg"},[["system",L("System","ប្រព័ន្ធ")],["light",L("Light","ភ្លឺ")],["dark",L("Dark","ងងឹត")]].map(([k,l])=>press(theme===k,l,()=>{theme=k;keep("theme",k);look();draw()})))) ]));
+  const nav=app.querySelector(".nav"),d=app.querySelector(".draft");if(nav&&d)nav.before(d)}
+function tongue(){const s=keep("lang"),l=(chat&&ctx.locale)||navigator.language||"";let z="";try{z=Intl.DateTimeFormat().resolvedOptions().timeZone}catch{}km=s?s==="km":/^km/i.test(l)||(!l&&z==="Asia/Phnom_Penh")}
+wide.addEventListener("change",()=>draw());dark.addEventListener("change",look);
+(async()=>{theme=keep("theme")||"system";tongue();look();draw();
+  if(!chat){addEventListener("popstate",open);return open()}
+  try{const r=await ask("ui/initialize",{protocolVersion:"2026-01-26",appInfo:{name:"khmer-tipitaka",version:"1"},appCapabilities:{availableDisplayModes:["inline","fullscreen"]}});
+    Object.assign(ctx,r.hostContext||{});full=ctx.displayMode==="fullscreen";tongue();look();draw();post({jsonrpc:"2.0",method:"ui/notifications/initialized",params:{}});
+    const size=()=>{if(!full)post({jsonrpc:"2.0",method:"ui/notifications/size-changed",params:{width:root.scrollWidth,height:Math.ceil(app.getBoundingClientRect().height)}})};new ResizeObserver(size).observe(app);size()}
+  catch{st={view:"failed",again:()=>location.reload()};draw()}})();
+</script></body></html>

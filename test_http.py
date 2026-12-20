@@ -27,10 +27,17 @@ try:
     check("initialize over HTTP", st == 200 and json.loads(b)["result"]["serverInfo"]["name"] == "khmer-tipitaka", b)
     check("any web client may read it (CORS)", h["Access-Control-Allow-Origin"] == "*")
     check("a notification → 202, no body", req("POST", base + "/mcp", b'{"jsonrpc":"2.0","method":"notifications/initialized"}')[:2] == (202, ""))
-    check("ten tools", len(json.loads(rpc("tools/list")[1])["result"]["tools"]) == 10)
+    tools = {t["name"]: t for t in json.loads(rpc("tools/list")[1])["result"]["tools"]}
+    check("thirteen tools: ten that answer in text, two that show a screen, one that feeds it", len(tools) == 13 and sum("_meta" in t for t in tools.values()) == 3, list(tools))
+    uri = tools["show_page"]["_meta"]["ui"]["resourceUri"]; res = json.loads(rpc("resources/read", {"uri": uri})[1])["result"]["contents"][0]
+    check("the screen comes at the address its tool names", res["mimeType"] == "text/html;profile=mcp-app" and "<main" in res["text"])
+    check("the feeding tool is for the screen alone", tools["screen"]["_meta"]["ui"]["visibility"] == ["app"])
+    check("control: no other resource is served", "error" in json.loads(rpc("resources/read", {"uri": "ui://khmer-tipitaka/../server.py"})[1]))
+    st, web, h = req("GET", base + "/read?v=15&p=274", Accept="text/html")
+    check("/read is the same file, under a strict policy", st == 200 and web == res["text"] and "default-src 'none'" in h["Content-Security-Policy"])
     c = call("control"); check("the whole pinned text", c.startswith("OK") and "110/110" in c, c)
     for tool, a in [("search", {"term": "គ្រាប់ស្ពៃ", "max": 5}), ("search", {"term": "namo tassa bhagavato", "max": 3}), ("paragraph", {"volume": 40, "n": 237}),
-                 ("titles", {"query": "កិសាគោតមី"}), ("verify", {"cite": "K76:132", "quote": "ខ្ញុំចោលនូវសាកសព"}), ("page", {"volume": 14, "page": 1})]:
+                 ("titles", {"query": "កិសាគោតមី"}), ("verify", {"cite": "K76:132", "quote": "ខ្ញុំចោលនូវសាកសព"}), ("page", {"volume": 14, "page": 1}), ("screen", {"term": "ប្រកបដោយមេត្តា"}), ("show_page", {"volume": 41, "page": 218, "words": "កុំប្រកាន់ ដោយគ្រាន់តែឮតាមគ្នា"})]:
         got = call(tool, **a); check(f"{tool} {a}: the same answer as the local server", got == S.TOOLS[tool][0](a), got)
     check("control: a wrong quote is NOT FOUND", call("verify", cite="K76:132", quote="ខ្ញុំចោលនូវសាកសមមមម").startswith("NOT FOUND"))
     check("a person's browser gets a page", "<h1>" in req("GET", base + "/", Accept="text/html")[1])

@@ -45,7 +45,7 @@ c = Client(ENV)
 init = c.rpc("initialize")["result"]
 check("initialize names the server", init["serverInfo"]["name"] == "khmer-tipitaka", str(init))
 names = {t["name"] for t in c.rpc("tools/list")["result"]["tools"]}
-check("ten tools", names == {"control", "search", "page", "verify", "volumes", "paragraph", "titles", "errata", "freshness", "audio"}, str(names))
+check("thirteen tools", names == {"control", "search", "page", "verify", "volumes", "paragraph", "titles", "errata", "freshness", "audio", "show_page", "show_results", "screen"}, str(names))
 
 r = c.call("control")
 check("control: OK, all 110 files match the pin", r.startswith("OK") and "110/110" in r, r)
@@ -162,6 +162,36 @@ try:
     d.close()
 finally:
     shutil.rmtree(tmp)
+
+# 1.4.0 — two letters that print alike (្ត ្ដ) are one to a search, and the screens' data
+sys.path.insert(0, HERE)
+from khmer_tipitaka_mcp import server as S
+S.DATA = DATA; P = S.load(); count = lambda t: S.t_search({"term": t, "max": 1}).split(" ")[0]
+raw = [sum(r["text"].replace("\u200b", "").count(w) for r in P.values()) for w in ("សេចក្តី", "សេចក្ដី")]
+check("both spellings of one word find every place of both", count("សេចក្តី") == count("សេចក្ដី") and int(count("សេចក្តី")) >= sum(raw) > max(raw) > 0, (count("សេចក្តី"), raw))
+check("control: vaṭṭa and vatta stay apart", count("វដ្ដ") != count("វត្ត"))
+check("the typed text keeps both spellings", "សេចក្ដី" in P[(58, 68, "khmer")]["text"].replace("\u200b", ""))
+bad = [k for k in S._order[::9] if S.mapped(P[k]["text"])[0] != S.exact_text(P[k]["text"]) or S.mapped(P[k]["text"], True)[0] != S.loose(P[k]["text"])]
+check("the marks' map reads every ninth page as the search does", not bad, bad[:5])
+for term, lo in (("សេចក្តីមិនក្រោធ", False), ("mā anussavena", False), ("ភិក្ខុទាំងឡាយ", True)):
+    d = S.d_results({"term": term, "loose": lo}); w = [r["line"][a:b] for r in d["rows"] for a, b in r["marks"]]
+    same = (lambda x: S.rfold(S.translit(x))) if d["roman"] else S.loose; q = S.rfold(term) if d["roman"] else S.loose(term)
+    check(f"every mark for {term!r} holds its words", len(w) >= len(d["rows"]) > 0 and all(q in same(x) for x in w), w)
+d = S.d_results({"term": "ប្រកបដោយមេត្តា"}); order = [(r["volume"], r["page"]) for r in d["rows"]]
+check("results by page, in the edition's order, the baskets adding up", order == sorted(order) and sum(d["per"].values()) == d["pages"] and len(d["rows"]) == 10, d)
+d = S.d_page({"volume": 41, "page": 218})
+check("the typist's line becomes a footnote, never shown as markup", [x["kind"] for x in d["pali"]] == ["run", "text", "note"] and "<hr" not in json.dumps(d).lower(), d["pali"])
+check("a number printed twice offers both; a number not there, none", len(S.d_page({"volume": 59, "printed": 64})["choose"]) == 2 and S.d_page({"volume": 59, "printed": 9998})["choose"] == [])
+d = S.d_page({"volume": 41, "page": 230, "words": "ឈ្នះបុគ្គលអ្នកក្រោធ"}); check("words that stand elsewhere: where", d["found"] == 0 and d["elsewhere"] == [58, 68], d)
+
+# the package promises Python 3.9: a newer form of f-string once kept 1.3.0 from opening on anything before 3.12
+old = next((p for p in ("/usr/bin/python3", "python3.9", "python3.10", "python3.11") if shutil.which(p) and subprocess.run([p, "-c", "import sys;sys.exit(sys.version_info >= (3, 12))"]).returncode == 0), None)
+if old:
+    files = [os.path.join(HERE, "khmer_tipitaka_mcp", f) for f in ("server.py", "http.py", "khmer_pali.py")]
+    run = lambda code: subprocess.run([old, "-c", code], capture_output=True, text=True)
+    r = run("import ast;[ast.parse(open(f, encoding='utf-8').read()) for f in %r]" % files); check("it opens on an older Python", r.returncode == 0, r.stderr[-200:])
+    check("control: the form that broke 1.3.0 is refused there", run("import ast;ast.parse('f\"{x[\"a\"]}\"')").returncode != 0)
+else: print("SKIP  no Python older than 3.12 here: the 3.9 promise is UNTESTED")
 
 # the pin is a property: a copy with one volume edited must report DRIFT
 tmp = tempfile.mkdtemp()

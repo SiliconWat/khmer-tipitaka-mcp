@@ -24,7 +24,7 @@ Add this address to your AI assistant as a custom connector (no account, free):
 https://mcp.siliconwat.com/mcp
 ```
 
-In Claude Code: `claude mcp add --transport http khmer-tipitaka https://mcp.siliconwat.com/mcp`. The same ten tools, read-only,
+In Claude Code: `claude mcp add --transport http khmer-tipitaka https://mcp.siliconwat.com/mcp`. The same tools, read-only,
 up to 600 calls a minute from one address. What you look up is not recorded, nor your address. It runs on Google Cloud.
 
 ## Install
@@ -57,6 +57,14 @@ Every tool returns plain text.
 | `errata(volume, page)` | Corrections recorded for a page from the edition's own errata addendum, when the server is given them (`KHMER_TIPITAKA_CORRECTIONS`) |
 | `audio(cite)` | A page's audio address and paragraph timings, once that volume is voiced (audiobook.siliconwat.dev, in preparation) |
 
+| `show_page(volume, page, words?)` | Shows the page to the person, on a screen in the chat, `words` marked where they stand |
+| `show_results(term, …)` | Shows every page where the words stand; a tap opens the page |
+
+**Screens.** In an assistant that supports [MCP Apps](https://modelcontextprotocol.io), the two `show_` tools draw a screen in the chat,
+in English or Khmer. Elsewhere they answer in text, like the rest. The same screen is a web page, for anyone with no assistant:
+[mcp.siliconwat.com/read](https://mcp.siliconwat.com/read). It shows the typed text and our labels only, nothing an AI wrote, and loads nothing
+from outside. (A thirteenth tool, `screen`, feeds it.) In a search, two letters that print alike (្ត and ្ដ) count as one.
+
 **Citations.** `K<volume>:<page>` with the leaf beside it (`K76:131 khmer`). `page` is the opening's position in the volume
 (the dataset's `page` field); the number printed on the page is reported beside it and is a different number.
 
@@ -72,7 +80,9 @@ Every tool returns plain text.
 ## Test
 
 ```sh
-python3 test_server.py     # 45 checks with known answers, including controls that must fail
+python3 test_server.py     # known answers, including controls that must fail
+python3 test_http.py       # the hosted form
+node test_screen.mjs http://127.0.0.1:8080   # the screens, in a real browser (start the hosted form first)
 ```
 
 ## License
