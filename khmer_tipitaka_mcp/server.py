@@ -17,7 +17,7 @@ structuredContent: some clients show structuredContent and drop the text).
 Citations: `K<volume>:<page>`, where page is the OPENING's index in the volume's scan (the dataset's `page` field), and the
 leaf is said beside it (khmer | pali). A bare K<volume>:<page> means the Khmer leaf. The number printed on the page is reported too, and it is a different number.
 """
-import glob, hashlib, json, os, re, sys, time, unicodedata, urllib.request
+import base64, glob, hashlib, json, os, re, sys, time, unicodedata, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -590,8 +590,11 @@ for _, _, schema in TOOLS.values():
 # Screens inside the chat (MCP Apps), drawn by one file that is also the web page /read. The text tools stay text alone: an assistant
 # searches many times before it answers, and a screen each time would bury the chat. Two tools are asked for by name, and one feeds them.
 APP_MIME = "text/html;profile=mcp-app"
-def screen():
-    with open(os.path.join(HERE, "screens", "screen.html"), encoding="utf-8") as f: return f.read()
+def _screen():
+    with open(os.path.join(HERE, "screens", "screen.html"), encoding="utf-8") as f: h = f.read()
+    with open(os.path.join(HERE, "screens", "khmer.woff2"), "rb") as f: return h.replace("@KHMER@", base64.b64encode(f.read()).decode(), 1)
+SCREEN = _screen()
+def screen(): return SCREEN
 APP_URI = "ui://khmer-tipitaka/screen-" + hashlib.sha256(screen().encode()).hexdigest()[:10] + ".html"   # clients keep a copy: new words, new address
 WORDS = {**STR, "description": "The exact words to mark on the page, in Khmer script or Roman-letter Pāli"}
 TOOLS["show_page"] = (t_show_page, "Show a page of the Khmer Tipiṭaka to the person, on a screen in the chat: Khmer and Pāli, with `words` marked where they stand. Call it when they ask to see, open or read a page, or to see where a quote stands. Find the page with `search`, `titles` or `verify` first.",

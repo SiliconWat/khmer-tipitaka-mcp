@@ -4,4 +4,4 @@
 !khmer_tipitaka_mcp/*.py
 !khmer_tipitaka_mcp/PINNED.json
 !khmer_tipitaka_mcp/screens/
-!khmer_tipitaka_mcp/screens/*.html
+!khmer_tipitaka_mcp/screens/*

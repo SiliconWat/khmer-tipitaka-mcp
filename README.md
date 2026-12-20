@@ -87,7 +87,7 @@ node test_screen.mjs http://127.0.0.1:8080   # the screens, in a real browser (s
 
 ## License
 
-The code: [CC0 1.0](LICENSE). The text: CC0 1.0, the Buddhist Institute's edition credited.
+The code: [CC0 1.0](LICENSE). The Khmer font the screens carry is Noto Serif Khmer, under the [SIL Open Font License](khmer_tipitaka_mcp/screens/OFL.txt). The text: CC0 1.0, the Buddhist Institute's edition credited.
 
 ---
 

@@ -7,10 +7,13 @@
 <!-- One file, two places: a screen inside an AI assistant's chat (MCP Apps) and a page at /read. On it: the typed text and our own
      labels, nothing a model wrote. Every word is set as text, never as HTML. It loads nothing from outside, fonts included. -->
 <style>
+/* Khmer letters: the Apple face where the device has it; elsewhere Noto Serif Khmer (SIL Open Font License, OFL.txt beside this file),
+   carried in the page, because some Android phones have only a hairline or a bold Khmer of their own */
+@font-face{font-family:KT;src:local("Khmer Sangam MN"),url(data:font/woff2;base64,@KHMER@) format("woff2");unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC}
 :root{--bg:#fcfbfe; --surface:#f4f1fb; --surface-2:#ebe7f5; --line:rgba(20,16,30,0.12); --line-strong:rgba(20,16,30,0.28);
   --ink:#16141c; --ink-dim:#5b5766; --scrim:rgba(20,16,30,0.4); --accent:#c2410c; --accent-ink:#ffffff;
-  --ui:system-ui,-apple-system,"Segoe UI",Roboto,"Khmer Sangam MN","Noto Sans Khmer","Khmer OS","Leelawadee UI",sans-serif;
-  --page:"Khmer Sangam MN","Noto Serif Khmer","Noto Sans Khmer","Khmer OS","Leelawadee UI",system-ui,serif;}
+  --ui:KT,system-ui,-apple-system,"Segoe UI",Roboto,"Khmer Sangam MN","Noto Sans Khmer","Khmer OS","Leelawadee UI",sans-serif;
+  --page:KT,"Khmer Sangam MN","Noto Serif Khmer","Noto Sans Khmer","Khmer OS","Leelawadee UI",system-ui,serif;}
 :root[data-theme=dark]{color-scheme:dark;--bg:#0a0a0f; --surface:#17171d; --surface-2:#1f1f27; --line:rgba(255,255,255,0.08); --line-strong:rgba(255,255,255,0.18);
   --ink:#f5f5f7; --ink-dim:#9b9ba5; --scrim:rgba(6,6,10,0.72); --accent:#fdba74; --accent-ink:#0a0a0f}
 [hidden]{display:none!important}*{box-sizing:border-box}
@@ -142,7 +145,7 @@ const VIEW={
     if(short)out.push(h("div",{class:"row"},btn([ic("wide"),L("Read the whole page","អានទំព័រទាំងមូល")],grow,"main")));
     out.push(h("p",{class:"cite",id:"cite",hidden:short},cite(d)),h("div",{class:"row"},copyBtn(d)));
     if(short)out.push(credit());
-    else out.push(h("div",{class:"nav"},btn(ic("back"),()=>turnTo(d.prev),"",L("The page before","ទំព័រមុន"),d.prev===null),btn([ic("list"),L("Volume "+d.volume+(d.printed!==undefined?" · page "+d.printed:""),"ភាគ "+num(d.volume)+(d.printed!==undefined?" · ទំព័រ "+num(d.printed):""))],()=>pick(d.volume,d.printed),"",L("Go to a page","ទៅកាន់ទំព័រ")),btn(ic("next"),()=>turnTo(d.next),"",L("The next page","ទំព័របន្ទាប់"),d.next===null)));
+    else out.push(h("div",{class:"nav"},btn(ic("back"),()=>turnTo(d.prev),"",L("The page before","ទំព័រមុន"),d.prev===null),btn([ic("list"),L("Volume "+d.volume+(d.printed!==undefined?" · page "+d.printed:""),"ភាគ "+num(d.volume)+(d.printed!==undefined?" · ទំព័រ "+num(d.printed):""))],()=>pick(d.volume,d.printed)),btn(ic("next"),()=>turnTo(d.next),"",L("The next page","ទំព័របន្ទាប់"),d.next===null)));
     return out}};
 function turnTo(p){const v=st.d.volume,side=st.leaf,from=st.from;load({volume:v,page:p},(d)=>{st={view:"page",d,from,leaf:d[side]?side:undefined};at()},()=>page({volume:v,page:p}))}
 async function more(e){const b=e.currentTarget,l=list;b.disabled=true;b.replaceChildren(h("span",{class:"dots",style:"padding:0"},h("i"),h("i"),h("i")));try{const d=await read({...l.q,from:l.d.rows.length});if(list!==l)return;l.d.rows.push(...d.rows)}catch{toast(L("Please try again.","សូមសាកម្តងទៀត។"))}draw()}

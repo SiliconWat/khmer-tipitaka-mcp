@@ -52,6 +52,8 @@ try:
     check("max is capped at 200", call("search", term="ភិក្ខុ", max=10**9).count("\n") <= 202)
     with cf.ThreadPoolExecutor(8) as ex: r = list(ex.map(lambda _: call("titles", query="brahmajala"), range(8)))
     check("eight at once, one answer", len(set(r)) == 1 and "K14:1 pali" in r[0])
+    with cf.ThreadPoolExecutor(40) as ex: r = list(ex.map(lambda _: req("GET", base + "/")[0], range(200)))
+    check("forty callers at once, none dropped", r == [200] * 200, r)
     if proc:
         m = int(subprocess.run(["ps", "-o", "rss=", "-p", str(proc.pid)], capture_output=True, text=True).stdout) // 1024
         check(f"memory with every index warm: {m} MB (< 1,600)", m < 1600, m)

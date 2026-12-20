@@ -55,7 +55,7 @@ class H(BaseHTTPRequestHandler):
             return self.out(405, {"error": "POST one JSON-RPC message"}, Allow="POST, OPTIONS")
         if p == "/read":
             return self.out(200, S.screen().encode(), "text/html; charset=utf-8", X_Frame_Options="DENY",
-                            Content_Security_Policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://siliconwat.com; connect-src 'self'; base-uri 'none'; form-action 'none'")
+                            Content_Security_Policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' https://siliconwat.com; connect-src 'self'; base-uri 'none'; form-action 'none'")
         if p == "/healthz-data": return self.out(200, {"version": S.VERSION, "commit": S.PIN["commit"], "ok": S.t_control({}).startswith("OK")})
         self.out(404, {"error": "not found"})
     do_HEAD = do_GET
@@ -102,6 +102,7 @@ def prepare():
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    request_queue_size = 128                             # the default waiting line is 5: more callers at once were dropped
     def handle_error(self, request, client_address):     # the default prints the caller's address: only the error's kind
         e = sys.exc_info()[0]
         if not issubclass(e, (ConnectionError, TimeoutError)): print("request failed:", e.__name__, file=sys.stderr)
