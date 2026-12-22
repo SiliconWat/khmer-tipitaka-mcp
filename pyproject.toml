@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,7 +7,8 @@ name = "khmer-tipitaka-mcp"
 version = "1.4.0"
 description = "An MCP server over the Khmer Tipiṭaka (Buddhist Institute edition, Pāli and Khmer) typed by Se Mong Ly, CC0"
 readme = "README.md"
-license = "CC0-1.0"
+license = "CC0-1.0 AND OFL-1.1"
+license-files = ["LICENSE", "khmer_tipitaka_mcp/screens/OFL.txt"]
 requires-python = ">=3.9"
 authors = [{ name = "Silicon Wat" }]
 keywords = ["mcp", "tipitaka", "pali", "khmer", "buddhism", "model-context-protocol"]
