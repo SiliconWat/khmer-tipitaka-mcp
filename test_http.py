@@ -28,7 +28,7 @@ try:
     check("any web client may read it (CORS)", h["Access-Control-Allow-Origin"] == "*")
     check("a notification → 202, no body", req("POST", base + "/mcp", b'{"jsonrpc":"2.0","method":"notifications/initialized"}')[:2] == (202, ""))
     tools = {t["name"]: t for t in json.loads(rpc("tools/list")[1])["result"]["tools"]}
-    check("thirteen tools: ten that answer in text, two that show a screen, one that feeds it", len(tools) == 13 and sum("_meta" in t for t in tools.values()) == 3, list(tools))
+    check("eleven tools: eight that answer in text, two that show a screen, one that feeds it; audio and errata wait for something to give", len(tools) == 11 and not {"audio", "errata"} & set(tools) and sum("_meta" in t for t in tools.values()) == 3, list(tools))
     uri = tools["show_page"]["_meta"]["ui"]["resourceUri"]; res = json.loads(rpc("resources/read", {"uri": uri})[1])["result"]["contents"][0]
     check("the screen comes at the address its tool names", res["mimeType"] == "text/html;profile=mcp-app" and "<main" in res["text"])
     check("the feeding tool is for the screen alone", tools["screen"]["_meta"]["ui"]["visibility"] == ["app"])
@@ -45,7 +45,9 @@ try:
         got = html.unescape(re.sub(r"<[^>]+>", "\n", req("GET", base + "/" + d)[1])); lines = [re.sub("^#+ ", "", x) for x in open(os.path.join(HERE, "legal", d + ".md"), encoding="utf-8").read().split("\n") if x]
         check(f"/{d}: every line of its text, under the draft notice", all(x in got for x in lines) and "not yet reviewed by a lawyer" in got, [x for x in lines if x not in got])
     sm = re.findall("<loc>https://mcp.siliconwat.com(.*?)</loc>", req("GET", base + "/sitemap.xml")[1])
-    check("every page in the sitemap opens", len(sm) == 4 and all(req("GET", base + p, Accept="text/html")[0] == 200 for p in sm), sm)
+    check("every page in the sitemap opens", len(sm) == 5 and all(req("GET", base + p, Accept="text/html")[0] == 200 for p in sm), sm)
+    check("no OpenAI token set: no page", live or req("GET", base + "/.well-known/openai-apps-challenge")[0] == 404)
+    check("the screen declares it contacts nothing", res["_meta"]["ui"]["csp"] == {"connectDomains": [], "resourceDomains": []})
     check("GET /mcp from a client → 405", req("GET", base + "/mcp", Accept="text/event-stream")[0] == 405)
     check("not JSON → 400", req("POST", base + "/mcp", b"{nope")[0] == 400)
     check("a batch → 400", req("POST", base + "/mcp", b"[]")[0] == 400)
@@ -62,6 +64,8 @@ try:
     if proc:
         m = int(subprocess.run(["ps", "-o", "rss=", "-p", str(proc.pid)], capture_output=True, text=True).stdout) // 1024
         check(f"memory with every index warm: {m} MB (< 1,600)", m < 1600, m)
+        c, b3 = start(OPENAI_APPS_CHALLENGE="tok-123"); st, b, h = req("GET", b3 + "/.well-known/openai-apps-challenge"); c.terminate()
+        check("a token set: exactly it, as plain text", (st, b) == (200, "tok-123") and h["Content-Type"].startswith("text/plain"), b)
         q, b2 = start(PER_MINUTE="3")
         one = lambda ip: req("POST", b2 + "/mcp", b'{"jsonrpc":"2.0","id":1,"method":"ping"}', **{"X-Forwarded-For": ip})[0]
         check("the fourth call in a minute → 429", [one("9.9.9.9, 1.1.1.1") for _ in range(4)] == [200] * 3 + [429] or [one("9.9.9.9, 1.1.1.1") for _ in range(4)][-1] == 429)

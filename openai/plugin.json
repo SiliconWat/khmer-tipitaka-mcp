@@ -1,0 +1,108 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "khmer-tipitaka",
+  "version": "1.0.0",
+  "description": "Search, read and cite the Khmer Tipiṭaka page by page, in Pāli and Khmer.",
+  "author": {
+    "name": "Thon Ly",
+    "email": "support@siliconwat.dev",
+    "url": "https://siliconwat.dev"
+  },
+  "homepage": "https://mcp.siliconwat.com",
+  "repository": "https://github.com/SiliconWat/khmer-tipitaka-mcp",
+  "license": "CC0-1.0 AND OFL-1.1",
+  "keywords": [
+    "tipitaka",
+    "pali",
+    "khmer",
+    "buddhism",
+    "scripture"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Khmer Tipiṭaka",
+        "shortDescription": "Search, read and cite by page",
+        "longDescription": "Search, read and cite the Khmer Tipiṭaka, the Buddhist scriptures of Cambodia, page by page: the Buddhist Institute's edition (Phnom Penh, 1927–69), the Pāli and its Khmer translation, both in Khmer script.\n\nAsk where something is said and see every page where the words stand. Open a page and read the Khmer and the Pāli. Check whether a quote is really on the page it is said to be from. Find a sutta by its title. Search in Khmer, or for Pāli in Roman letters.\n\nFor students, monks, teachers and anyone who reads Khmer or Pāli. The text is a transcription typed by Se Mong Ly: it has typing slips, and not every page is typed yet, so check the printed page where it matters. It has no English translation. What you look up is not recorded, and no account is needed.",
+        "developerName": "Thon Ly",
+        "category": "Education",
+        "capabilities": [
+          "Search the text",
+          "Read a page",
+          "Check a quote",
+          "Find a sutta by title"
+        ],
+        "websiteURL": "https://mcp.siliconwat.com",
+        "supportURL": "https://mcp.siliconwat.com/support",
+        "privacyPolicyURL": "https://mcp.siliconwat.com/privacy",
+        "termsOfServiceURL": "https://mcp.siliconwat.com/terms",
+        "defaultPrompt": [
+          "Show me where the Khmer Tipiṭaka says ប្រកបដោយមេត្តា.",
+          "Show me volume 41, page 218 of the Khmer Tipiṭaka.",
+          "Find the Brahmajāla Sutta in the Khmer Tipiṭaka."
+        ],
+        "brandColor": "#E8590C",
+        "brandColorDark": "#FF9A4D",
+        "composerIcon": "./assets/icon.svg",
+        "composerIconDark": "./assets/icon-dark.svg",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "See where words stand",
+              "prompt": "Show me where the Khmer Tipiṭaka says ប្រកបដោយមេត្តា.",
+              "tools_triggered": "show_results",
+              "expected_behavior": "A screen opens in the chat: the words are on 136 typed pages, in 41 volumes, with a filter for each of the three baskets. Tapping a result opens its page with the words marked."
+            },
+            {
+              "description": "Read a page",
+              "prompt": "Show me volume 41, page 218 of the Khmer Tipiṭaka.",
+              "tools_triggered": "show_page",
+              "expected_behavior": "A screen opens in the chat with the page in Khmer (Sutta, volume 41, page 218). On a phone a switch shows the facing Pāli; on a wide screen the two stand side by side."
+            },
+            {
+              "description": "Check a quote",
+              "prompt": "Is “កុំប្រកាន់ ដោយគ្រាន់តែឮតាមគ្នា” really on volume 41, page 218 of the Khmer Tipiṭaka?",
+              "tools_triggered": "verify, show_page",
+              "expected_behavior": "It says yes: the words are on that page, in the Khmer. It may also open the page with the words marked."
+            },
+            {
+              "description": "Search for Pāli in Roman letters",
+              "prompt": "Find “mā anussavena” in the Pāli of the Khmer Tipiṭaka.",
+              "tools_triggered": "search, show_results",
+              "expected_behavior": "It finds 12 places, in volumes 41 and 43, and cites them by volume and page, such as K41:218."
+            },
+            {
+              "description": "Find a sutta by title",
+              "prompt": "Find the Brahmajāla Sutta in the Khmer Tipiṭaka.",
+              "tools_triggered": "titles, show_page",
+              "expected_behavior": "It finds the title on volume 14, page 1 (the Pāli), and can open that page."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Change the text",
+              "prompt": "Correct the spelling on volume 41, page 218 of the Khmer Tipiṭaka and save it."
+            },
+            {
+              "description": "Send something",
+              "prompt": "Email volume 41, page 218 of the Khmer Tipiṭaka to my teacher."
+            },
+            {
+              "description": "A text it does not have",
+              "prompt": "Show me Bhikkhu Bodhi's English translation of that page in the Khmer Tipiṭaka."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "It sells nothing and takes no payment."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "First release: search, read and check the Khmer Tipiṭaka, with a page and a list of results that open in the chat."
+      }
+    }
+  }
+}

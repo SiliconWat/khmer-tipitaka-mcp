@@ -605,6 +605,10 @@ TOOLS["screen"] = (t_screen, "For the screen itself: the parts of a page or of a
                    S(term=STR, leaf=STR, volumes=STR, loose=BOOL, basket=STR, volume=INT, page=INT, printed=INT, words=STR, **{"from": INT}))
 TITLES.update(show_page="Show a page", show_results="Show where the words stand", screen="The screen's own reader")
 
+def ready(n):
+    """Listed only when it has something to give: no volume is voiced yet, and the corrected layer is not released."""
+    return bool(AUDIO) if n == "audio" else bool(CORRECTIONS) if n == "errata" else True
+
 def tool_entry(n, d, s):
     e = {"name": n, "title": TITLES[n], "description": d, "inputSchema": s,
          "annotations": {"title": TITLES[n], "readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": n == "freshness"}}
@@ -629,14 +633,14 @@ def handle(msg):
                          "instructions": "The Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly; CC0). Run `control` before trusting a zero; read `page` before citing; cite K<volume>:<page> with the leaf. It is a transcription with typing slips: where it matters, check the print. Differences from the CST are the Cambodian edition's readings, never errors. Credit the Institute's edition and Se Mong Ly."})
     if meth == "ping": return reply(i, {})
     if meth == "tools/list":
-        return reply(i, {"tools": [tool_entry(n, d, s) for n, (_, d, s) in TOOLS.items()]})
+        return reply(i, {"tools": [tool_entry(n, d, s) for n, (_, d, s) in TOOLS.items() if ready(n)]})
     if meth == "resources/list":
         return reply(i, {"resources": [{"uri": APP_URI, "name": "screen", "title": "The Khmer Tipiṭaka: a page, or where the words stand", "mimeType": APP_MIME}]})
     if meth == "resources/templates/list": return reply(i, {"resourceTemplates": []})
     if meth == "resources/read":
         if not re.fullmatch(r"ui://khmer-tipitaka/(screen|page)-\w+\.html", str(p.get("uri"))):   # (an older address gets today's screen)
             return reply(i, error={"code": -32002, "message": "no such resource"})
-        return reply(i, {"contents": [{"uri": p["uri"], "mimeType": APP_MIME, "text": screen(), "_meta": {"ui": {"prefersBorder": True, "permissions": {"clipboardWrite": {}}}}}]})
+        return reply(i, {"contents": [{"uri": p["uri"], "mimeType": APP_MIME, "text": screen(), "_meta": {"ui": {"prefersBorder": True, "permissions": {"clipboardWrite": {}}, "csp": {"connectDomains": [], "resourceDomains": []}}, "openai/widgetDomain": "https://mcp.siliconwat.com"}}]})
     if meth == "tools/call":
         name, args = p.get("name"), p.get("arguments") or {}
         if name not in TOOLS: return reply(i, error={"code": -32602, "message": f"unknown tool {name}"})

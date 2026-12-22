@@ -29,10 +29,10 @@ in Pāli and Khmer:</p><p><code>https://mcp.siliconwat.com/mcp</code></p>
 <a href="https://huggingface.co/datasets/siliconwat/khmer-tipitaka-transcription">free for anyone to use</a>. It has typing
 slips, and not every page is typed yet: check the print where it matters.</p>
 <p><strong>Privacy.</strong> We do not record what you look up, or your address. Requests run on Google Cloud. Your AI assistant
-has its own privacy policy.</p><p>Silicon Wat ℠ · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="mailto:support@siliconwat.dev">support@siliconwat.dev</a></p></html>"""
+has its own privacy policy.</p><p>Silicon Wat ℠ · <a href="/support">Support</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="mailto:support@siliconwat.dev">support@siliconwat.dev</a></p></html>"""
 
 HOST = "https://mcp.siliconwat.com"
-SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{HOST}{p}</loc></url>" for p in ("/", "/read", "/terms", "/privacy")) + "</urlset>\n"
+SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{HOST}{p}</loc></url>" for p in ("/", "/read", "/support", "/terms", "/privacy")) + "</urlset>\n"
 ROBOTS = f"User-agent: *\nAllow: /\n\nSitemap: {HOST}/sitemap.xml\n"
 
 LEGAL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "legal")
@@ -46,6 +46,17 @@ def legal(doc):
 <p>Drafted with Miss Aquarius℠, an AI. <a href="https://legal.333.eco/mcp.siliconwat.com/{doc}/">Every version of this document, timestamped</a>.</p>
 <p><a href="/">The Khmer Tipiṭaka, for AI assistants</a> · <a href="/read">Read</a> · <a href="/{'privacy' if doc == 'terms' else 'terms'}">{'Privacy policy' if doc == 'terms' else 'Terms of use'}</a></p></html>"""
 LEGAL = {"/" + d: legal(d).encode() for d in ("terms", "privacy") if os.path.isdir(LEGAL_DIR)}   # ours, for mcp.siliconwat.com: not in the PyPI package
+
+CHALLENGE = os.environ.get("OPENAI_APPS_CHALLENGE", "").strip()   # OpenAI's domain check: its token, served as plain text; none, no page
+SUPPORT = b"" if not LEGAL else f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Support · The Khmer Tipiṭaka</title><style>:root{{color-scheme:light dark}}body{{background:#fcfbfe;color:#16141c;font:17px/1.6 system-ui,sans-serif;max-width:38em;margin:2em auto;padding:0 1.2em}}a{{color:#c2410c;overflow-wrap:anywhere}}h2{{font-size:1.1em;margin:1.6em 0 .3em}}@media(prefers-color-scheme:dark){{body{{background:#0b0a0f;color:#f1eff6}}a{{color:#fdba74}}}}</style>
+<main><h1>Support</h1><p>Questions, problems, or a slip in the typed text: write to <a href="mailto:support@siliconwat.dev">support@siliconwat.dev</a>. A person reads it.</p>
+<h2>What to ask your assistant</h2><p>“Show me where the Khmer Tipiṭaka says ប្រកបដោយមេត្តា.”<br>“Show me volume 41, page 218 of the Khmer Tipiṭaka.”<br>“Find the Brahmajāla Sutta in the Khmer Tipiṭaka.”</p>
+<h2>It says my words are on no typed page</h2><p>Not every page of the edition is typed yet, and the search looks for the exact words. Try fewer words, or another spelling. You can search in Khmer, or for Pāli in Roman letters (“namo tassa”).</p>
+<h2>I found a mistake</h2><p>The text is typed by one person from the printed edition, and it has slips. Send the volume, the page and the line, and we will check the print. Some words that look wrong are the Cambodian edition’s own reading.</p>
+<h2>Which numbers are these?</h2><p>“Page” is the number printed on the page. A citation such as K41:218 names the volume and the page’s place in it, which can differ from the printed number.</p>
+<h2>Is it free?</h2><p>Yes, with no account. The text belongs to everyone.</p></main>
+<p><a href="/">The Khmer Tipiṭaka, for AI assistants</a> · <a href="/read">Read</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p></html>""".encode()
 
 def too_long(x):
     if isinstance(x, str): return len(x) > MAX_TEXT
@@ -73,6 +84,8 @@ class H(BaseHTTPRequestHandler):
         if p == "/read":
             return self.out(200, S.screen().encode(), "text/html; charset=utf-8", X_Frame_Options="DENY",
                             Content_Security_Policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' https://siliconwat.com; connect-src 'self'; base-uri 'none'; form-action 'none'")
+        if p == "/.well-known/openai-apps-challenge" and CHALLENGE: return self.out(200, CHALLENGE.encode(), "text/plain; charset=utf-8")
+        if p == "/support" and SUPPORT: return self.out(200, SUPPORT, "text/html; charset=utf-8")
         if p in LEGAL: return self.out(200, LEGAL[p], "text/html; charset=utf-8")
         if p == "/sitemap.xml": return self.out(200, SITEMAP.encode(), "application/xml; charset=utf-8")
         if p == "/robots.txt": return self.out(200, ROBOTS.encode(), "text/plain; charset=utf-8")

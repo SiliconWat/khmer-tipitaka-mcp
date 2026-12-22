@@ -45,7 +45,7 @@ c = Client(ENV)
 init = c.rpc("initialize")["result"]
 check("initialize names the server", init["serverInfo"]["name"] == "khmer-tipitaka", str(init))
 names = {t["name"] for t in c.rpc("tools/list")["result"]["tools"]}
-check("thirteen tools", names == {"control", "search", "page", "verify", "volumes", "paragraph", "titles", "errata", "freshness", "audio", "show_page", "show_results", "screen"}, str(names))
+check("eleven tools; audio and errata wait for something to give", names == {"control", "search", "page", "verify", "volumes", "paragraph", "titles", "freshness", "show_page", "show_results", "screen"}, str(names))
 
 r = c.call("control")
 check("control: OK, all 110 files match the pin", r.startswith("OK") and "110/110" in r, r)
