@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The HTTP form, against a local server or a live one: `python3 test_http.py [https://mcp.siliconwat.com]`. Exit 0 only if all pass."""
-import concurrent.futures as cf, http.client, json, os, socket, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures as cf, html, http.client, json, os, re, socket, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from khmer_tipitaka_mcp import server as S
 live = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else None
@@ -41,6 +41,11 @@ try:
         got = call(tool, **a); check(f"{tool} {a}: the same answer as the local server", got == S.TOOLS[tool][0](a), got)
     check("control: a wrong quote is NOT FOUND", call("verify", cite="K76:132", quote="ខ្ញុំចោលនូវសាកសមមមម").startswith("NOT FOUND"))
     check("a person's browser gets a page", "<h1>" in req("GET", base + "/", Accept="text/html")[1])
+    for d in ("terms", "privacy"):
+        got = html.unescape(re.sub(r"<[^>]+>", "\n", req("GET", base + "/" + d)[1])); lines = [re.sub("^#+ ", "", x) for x in open(os.path.join(HERE, "legal", d + ".md"), encoding="utf-8").read().split("\n") if x]
+        check(f"/{d}: every line of its text, under the draft notice", all(x in got for x in lines) and "not yet reviewed by a lawyer" in got, [x for x in lines if x not in got])
+    sm = re.findall("<loc>https://mcp.siliconwat.com(.*?)</loc>", req("GET", base + "/sitemap.xml")[1])
+    check("every page in the sitemap opens", len(sm) == 4 and all(req("GET", base + p, Accept="text/html")[0] == 200 for p in sm), sm)
     check("GET /mcp from a client → 405", req("GET", base + "/mcp", Accept="text/event-stream")[0] == 405)
     check("not JSON → 400", req("POST", base + "/mcp", b"{nope")[0] == 400)
     check("a batch → 400", req("POST", base + "/mcp", b"[]")[0] == 400)

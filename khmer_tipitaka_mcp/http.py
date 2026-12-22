@@ -4,7 +4,7 @@ get one JSON answer. No accounts, no sessions, no cookies; a request's words are
 
 Guards: a 64 KB body, a 2,000-character string, and 600 calls a minute per address, counted in
 memory and never written down (high, because an assistant's cloud calls for many people from a few addresses)."""
-import json, os, pickle, sys, threading, time
+import html, json, os, pickle, sys, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import server as S
 
@@ -19,16 +19,33 @@ def allowed(ip):
         return _hits[ip] <= PER_MIN
 
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Khmer Tipiṭaka for AI assistants</title><style>:root{color-scheme:light dark}body{font:17px/1.6 system-ui,sans-serif;max-width:38em;margin:3em auto;padding:0 1.2em}code{overflow-wrap:anywhere}</style>
+<title>The Khmer Tipiṭaka for AI assistants</title><style>:root{color-scheme:light dark}body{background:#fcfbfe;color:#16141c}a{color:#c2410c}@media(prefers-color-scheme:dark){body{background:#0b0a0f;color:#f1eff6}a{color:#fdba74}}body{font:17px/1.6 system-ui,sans-serif;max-width:38em;margin:3em auto;padding:0 1.2em}code{overflow-wrap:anywhere}</style>
 <h1>The Khmer Tipiṭaka, for AI assistants</h1>
 <p>Give your AI assistant this address as a custom connector, and it can search, read and cite the Khmer Tipiṭaka page by page,
 in Pāli and Khmer:</p><p><code>https://mcp.siliconwat.com/mcp</code></p>
+<p>No assistant? <a href="/read">Read it here</a>, page by page.</p>
 <p>It is free, with no account. To run it on your own computer: <a href="https://pypi.org/project/khmer-tipitaka-mcp/">khmer-tipitaka-mcp</a>.</p>
 <p>The text is the Buddhist Institute's edition (Phnom Penh, 1927–69), typed by Se Mong Ly and
 <a href="https://huggingface.co/datasets/siliconwat/khmer-tipitaka-transcription">free for anyone to use</a>. It has typing
 slips, and not every page is typed yet: check the print where it matters.</p>
 <p><strong>Privacy.</strong> We do not record what you look up, or your address. Requests run on Google Cloud. Your AI assistant
-has its own privacy policy.</p><p>Silicon Wat ℠ · <a href="mailto:support@siliconwat.dev">support@siliconwat.dev</a></p></html>"""
+has its own privacy policy.</p><p>Silicon Wat ℠ · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="mailto:support@siliconwat.dev">support@siliconwat.dev</a></p></html>"""
+
+HOST = "https://mcp.siliconwat.com"
+SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{HOST}{p}</loc></url>" for p in ("/", "/read", "/terms", "/privacy")) + "</urlset>\n"
+ROBOTS = f"User-agent: *\nAllow: /\n\nSitemap: {HOST}/sitemap.xml\n"
+
+LEGAL_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "legal")
+def legal(doc):
+    """terms or privacy, from legal/<doc>.md alone (# title, ## heading, paragraphs); the notice and the links stand outside the text."""
+    with open(os.path.join(LEGAL_DIR, doc + ".md"), encoding="utf-8") as f: blocks = [b.strip() for b in f.read().split("\n\n") if b.strip()]
+    title = blocks[0][2:]; body = "".join(f"<h2>{html.escape(b[3:])}</h2>" if b.startswith("## ") else f"<p>{html.escape(b)}</p>" for b in blocks[1:])
+    return f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{html.escape(title)} · mcp.siliconwat.com</title><style>:root{{color-scheme:light dark}}body{{background:#fcfbfe;color:#16141c}}a{{color:#c2410c}}@media(prefers-color-scheme:dark){{body{{background:#0b0a0f;color:#f1eff6}}a{{color:#fdba74}}}}body{{font:17px/1.6 system-ui,sans-serif;max-width:38em;margin:2em auto;padding:0 1.2em}}h2{{font-size:1.1em;margin:1.6em 0 .3em}}.n{{border-left:3px solid #c2410c;padding:.2em .9em}}a{{overflow-wrap:anywhere}}</style>
+<main><h1>{html.escape(title)}</h1><p class="n">A draft, not yet reviewed by a lawyer. It may change before the final version.</p>{body}</main>
+<p>Drafted with Miss Aquarius℠, an AI. <a href="https://legal.333.eco/mcp.siliconwat.com/{doc}/">Every version of this document, timestamped</a>.</p>
+<p><a href="/">The Khmer Tipiṭaka, for AI assistants</a> · <a href="/read">Read</a> · <a href="/{'privacy' if doc == 'terms' else 'terms'}">{'Privacy policy' if doc == 'terms' else 'Terms of use'}</a></p></html>"""
+LEGAL = {"/" + d: legal(d).encode() for d in ("terms", "privacy") if os.path.isdir(LEGAL_DIR)}   # ours, for mcp.siliconwat.com: not in the PyPI package
 
 def too_long(x):
     if isinstance(x, str): return len(x) > MAX_TEXT
@@ -56,6 +73,9 @@ class H(BaseHTTPRequestHandler):
         if p == "/read":
             return self.out(200, S.screen().encode(), "text/html; charset=utf-8", X_Frame_Options="DENY",
                             Content_Security_Policy="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' https://siliconwat.com; connect-src 'self'; base-uri 'none'; form-action 'none'")
+        if p in LEGAL: return self.out(200, LEGAL[p], "text/html; charset=utf-8")
+        if p == "/sitemap.xml": return self.out(200, SITEMAP.encode(), "application/xml; charset=utf-8")
+        if p == "/robots.txt": return self.out(200, ROBOTS.encode(), "text/plain; charset=utf-8")
         if p == "/healthz-data": return self.out(200, {"version": S.VERSION, "commit": S.PIN["commit"], "ok": S.t_control({}).startswith("OK")})
         self.out(404, {"error": "not found"})
     do_HEAD = do_GET

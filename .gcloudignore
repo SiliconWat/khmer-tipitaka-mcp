@@ -5,3 +5,6 @@
 !khmer_tipitaka_mcp/PINNED.json
 !khmer_tipitaka_mcp/screens/
 !khmer_tipitaka_mcp/screens/*
+!legal/
+!legal/terms.md
+!legal/privacy.md
