@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The HTTP form, against a local server or a live one: `python3 test_http.py [https://mcp.siliconwat.com]`. Exit 0 only if all pass."""
-import concurrent.futures as cf, html, http.client, json, os, re, socket, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures as cf, gzip, html, http.client, json, os, re, socket, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from khmer_tipitaka_mcp import server as S
 live = sys.argv[1].rstrip("/") if len(sys.argv) > 1 else None
@@ -45,7 +45,21 @@ try:
         got = html.unescape(re.sub(r"<[^>]+>", "\n", req("GET", base + "/" + d)[1])); lines = [re.sub("^#+ ", "", x) for x in open(os.path.join(HERE, "legal", d + ".md"), encoding="utf-8").read().split("\n") if x]
         check(f"/{d}: every line of its text, under the draft notice", all(x in got for x in lines) and "not yet reviewed by a lawyer" in got, [x for x in lines if x not in got])
     sm = re.findall("<loc>https://mcp.siliconwat.com(.*?)</loc>", req("GET", base + "/sitemap.xml")[1])
-    check("every page in the sitemap opens", len(sm) == 5 and all(req("GET", base + p, Accept="text/html")[0] == 200 for p in sm), sm)
+    check("every page in the sitemap opens", len(sm) == 7 and all(req("GET", base + p, Accept="text/html")[0] == 200 for p in sm), sm)
+    from khmer_tipitaka_mcp import pages
+    for path in ("/", "/km"):
+        got = html.unescape(req("GET", base + path, Accept="text/html")[1])
+        for leaf, bits in pages.LEAVES.items():              # the example is the canon's own words: whole on the pinned page, and whole on ours
+            typed = next(r["text"] for r in S._pages.values() if (r["volume"], r["page"], r["leaf"]) == (15, 274, leaf))
+            check(f"{path}: the {leaf} example is K15:274, letter for letter", "".join(bits) in typed and "<mark>".join([bits[0], bits[1]]) + "</mark>" + bits[2] in got)
+        out = [u for u in re.findall(r'(?:src|href)="(https?:[^"]+)"[^>]*(?=>)', "".join(re.findall(r"<(?:script|link|img)[^>]*>", got))) if not u.startswith((pages.HOST, "https://siliconwat.com/assets/"))]
+        check(f"{path}: loads nothing from outside", not out and "url(http" not in got, out)
+        for a in set(re.findall(r'(?:src|href)="(/[^"#]*)"', got)): check(f"{path} → {a[:40]} opens", req("HEAD", base + a, Accept="text/html")[0] == 200)
+    check("control: an address that is no page → 404", req("GET", base + "/km/nothing", Accept="text/html")[0] == 404)
+    st, raw, h = req("GET", base + "/site.css"); check("the style may be kept a day; a page never is", h.get_all("Cache-Control") == ["public, max-age=86400"] and req("GET", base + "/")[2].get_all("Cache-Control") == ["no-store"]); check("the style, plain to a client that asks for plain", st == 200 and h["Content-Encoding"] is None and "/fonts/latin.woff2" in raw)
+    z = urllib.request.urlopen(urllib.request.Request(base + "/", headers={"Accept-Encoding": "gzip", "User-Agent": "estate-check/1"}), timeout=30)
+    check("packed for a browser that takes it, the same bytes inside", z.headers["Content-Encoding"] == "gzip" and gzip.decompress(z.read()).decode() == req("GET", base + "/")[1])
+    check("a strict policy on the pages", "default-src 'none'" in z.headers["Content-Security-Policy"])
     check("no OpenAI token set: no page", live or req("GET", base + "/.well-known/openai-apps-challenge")[0] == 404)
     check("the screen declares it contacts nothing", res["_meta"]["ui"]["csp"] == {"connectDomains": [], "resourceDomains": []})
     check("GET /mcp from a client → 405", req("GET", base + "/mcp", Accept="text/event-stream")[0] == 405)

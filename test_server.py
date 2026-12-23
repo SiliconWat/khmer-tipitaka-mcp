@@ -187,7 +187,7 @@ d = S.d_page({"volume": 41, "page": 230, "words": "ឈ្នះបុគ្គ�
 # the package promises Python 3.9: a newer form of f-string once kept 1.3.0 from opening on anything before 3.12
 old = next((p for p in ("/usr/bin/python3", "python3.9", "python3.10", "python3.11") if shutil.which(p) and subprocess.run([p, "-c", "import sys;sys.exit(sys.version_info >= (3, 12))"]).returncode == 0), None)
 if old:
-    files = [os.path.join(HERE, "khmer_tipitaka_mcp", f) for f in ("server.py", "http.py", "khmer_pali.py")]
+    files = [os.path.join(HERE, "khmer_tipitaka_mcp", f) for f in ("server.py", "http.py", "pages.py", "khmer_pali.py")]
     run = lambda code: subprocess.run([old, "-c", code], capture_output=True, text=True)
     r = run("import ast;[ast.parse(open(f, encoding='utf-8').read()) for f in %r]" % files); check("it opens on an older Python", r.returncode == 0, r.stderr[-200:])
     check("control: the form that broke 1.3.0 is refused there", run("import ast;ast.parse('f\"{x[\"a\"]}\"')").returncode != 0)
