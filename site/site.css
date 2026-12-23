@@ -139,6 +139,7 @@ body > footer { margin-top: 56px; padding: 24px 12px 40px; border-top: 1px solid
 /* THE ONE MOTION: the question is asked, the page comes, and the words are found on it. Once, when it is first seen (site.js adds .play);
    with no script, or when a person has asked for less motion, the finished page is simply there. */
 @media (prefers-reduced-motion: no-preference) {
+    .wait:not(.play) > * { opacity: 0; }   /* only site.js adds .wait, and only while the example is still below the screen */
     .play .q { animation: rise .5s both cubic-bezier(.2, .8, .2, 1); }
     .play .a { animation: rise .7s .7s both cubic-bezier(.2, .8, .2, 1); }
     .play mark { animation: found .7s 1.7s both ease-out; }

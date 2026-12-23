@@ -33,7 +33,7 @@
         var chat = document.querySelector(".chat");
         if (chat && "IntersectionObserver" in window) {
             var seen = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { chat.classList.add("play"); seen.disconnect(); } }, { threshold: .15 });
-            if (chat.getBoundingClientRect().top > innerHeight) seen.observe(chat);
+            if (chat.getBoundingClientRect().top > innerHeight) { chat.classList.add("wait"); seen.observe(chat); }
         }
     });
 })();

@@ -32,8 +32,8 @@ class H(BaseHTTPRequestHandler):
     def out(self, code, body=b"", kind="application/json; charset=utf-8", **h):
         if isinstance(body, (dict, list)): body = json.dumps(body, ensure_ascii=False).encode()
         self.send_response(code)
-        for k, v in {"Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", **h}.items():
-            self.send_header(k.replace("_", "-"), v)
+        for k, v in {"Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", "Cache-Control": "no-store", **{k.replace("_", "-"): v for k, v in h.items()}}.items():
+            self.send_header(k, v)
         if body: self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body))); self.end_headers()
         if self.command != "HEAD": self.wfile.write(body)

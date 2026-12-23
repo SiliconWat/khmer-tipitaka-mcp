@@ -56,7 +56,7 @@ try:
         check(f"{path}: loads nothing from outside", not out and "url(http" not in got, out)
         for a in set(re.findall(r'(?:src|href)="(/[^"#]*)"', got)): check(f"{path} → {a[:40]} opens", req("HEAD", base + a, Accept="text/html")[0] == 200)
     check("control: an address that is no page → 404", req("GET", base + "/km/nothing", Accept="text/html")[0] == 404)
-    st, raw, h = req("GET", base + "/site.css"); check("the style, plain to a client that asks for plain", st == 200 and h["Content-Encoding"] is None and "/fonts/latin.woff2" in raw)
+    st, raw, h = req("GET", base + "/site.css"); check("the style may be kept a day; a page never is", h.get_all("Cache-Control") == ["public, max-age=86400"] and req("GET", base + "/")[2].get_all("Cache-Control") == ["no-store"]); check("the style, plain to a client that asks for plain", st == 200 and h["Content-Encoding"] is None and "/fonts/latin.woff2" in raw)
     z = urllib.request.urlopen(urllib.request.Request(base + "/", headers={"Accept-Encoding": "gzip", "User-Agent": "estate-check/1"}), timeout=30)
     check("packed for a browser that takes it, the same bytes inside", z.headers["Content-Encoding"] == "gzip" and gzip.decompress(z.read()).decode() == req("GET", base + "/")[1])
     check("a strict policy on the pages", "default-src 'none'" in z.headers["Content-Security-Policy"])
