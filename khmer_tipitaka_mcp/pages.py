@@ -15,7 +15,7 @@ def text(folder, name): return read(folder, name).decode("utf-8")
 LEAVES = {"pali": ("សោ ", "មេត្តាសហគតេន ចេតសា", " ឯកំ ទិសំ ផរិត្វា វិហរតិ តថា ទុតិយំ តថា តតិយំ តថា ចតុត្ថំ ឥតិ ឧទ្ធមធោ តិរិយំ សព្វធិ សព្វត្តតាយ សព្វាវន្តំ លោកំ មេត្តាសហគតេន ចេតសា វិបុលេន មហគ្គតេន អប្បមាណេន អវេរេន អព្យាបជ្ឈេន ផរិត្វា វិហរតិ។"),
           "khmer": ("ភិក្ខុនោះមានចិត្ត", "ប្រកបដោយមេត្តា", " រមែងផ្សាយ\u200bទៅកាន់ទិសទី ១ ទិសទី ២ ទិសទី ៣ ទិសទី ៤ ទាំងទិសខាងលើ ទិសខាង\u200bក្រោមនិងទិសទទឹងបានដូចគ្នា មានចិត្តប្រកប\u200bដោយមេត្តាដ៏ទូលាយ ធំ រក\u200bប្រមាណមិនបាន មិនមានពៀរ មិនមានព្យាបាទ ផ្សាយទៅកាន់\u200bលោកទាំងពួងគ្រប់ទិសគ្រប់តំបន់ ។")}
 
-WHO = '<a href="https://thonly.org">Thon Ly</a> {} · <a href="https://missaquarius.com">Miss Aquarius<span class="sm">℠</span> Titleholder</a> {}'
+WHO = '<a href="https://thonly.org">Thon Ly</a> {} · <a href="https://missaquarius.com">Miss Aquarius</a><span class="sm">℠</span> Titleholder {}'
 WORDS = {"en": dict(name="The Khmer Tipiṭaka", home="/", support="/support", read="Read", sup="Support", terms="Terms", privacy="Privacy", share="Share", copied="Link copied",
                     system="System", light="Light", dark="Dark", lang="Language", look="Light or dark", skip="Skip to the page", who=WHO.format("is the Founder", "is the Reciter")),
          "km": dict(name="ព្រះត្រៃបិដកខ្មែរ", home="/km", support="/km/support", read="អាន", sup="ជំនួយ", terms="លក្ខខណ្ឌ", privacy="ឯកជនភាព", share="ចែករំលែក", copied="បានចម្លងតំណ",
