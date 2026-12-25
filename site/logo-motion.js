@@ -4,7 +4,8 @@
 //   THonly        the T opens its arms; the other two reach out and meet, and the H is there
 // Each plays once and ends as exactly the still logo: the page's own drawing is borrowed, then put back untouched.
 // Never a loop, never a heartbeat (a beat says a person is here). Under reduced motion nothing moves.
-//   <script src="/logo-motion.js" defer></script>   plays the page's first such logo, once per visit
+//   <script src="/logo-motion.js" defer></script>   plays the page's first such logo on arrival and on every refresh;
+//                                                   going from page to page inside the site, it stays still
 //   add data-manual to only get logoMotion.play(svg)
 // Source code: Apache License 2.0. The marks are not licensed by it.
 (function () {
@@ -107,8 +108,8 @@
     }
     window.logoMotion = { play: play };
     if ((tag && tag.hasAttribute("data-manual")) || still.matches) return;
-    var KEY = "logo-motion", until = Date.now() + 6000;
-    try { if (sessionStorage.getItem(KEY)) return; } catch (e) { return; }
+    var KEY = "logo-motion", until = Date.now() + 6000, nav = performance.getEntriesByType("navigation")[0];
+    try { if (sessionStorage.getItem(KEY) && !(nav && nav.type === "reload")) return; } catch (e) { return; }
     (function look() {
         if (document.hidden) return document.addEventListener("visibilitychange", look, { once: true });
         var svg = first(document);
