@@ -22,7 +22,7 @@ WORDS = {"en": dict(name="The Khmer Tipiṭaka", home="/", support="/support", r
                     system="ប្រព័ន្ធ", light="ភ្លឺ", dark="ងងឹត", lang="ភាសា", look="ភ្លឺ ឬងងឹត", skip="រំលងទៅទំព័រ", who=WHO.format("ជាស្ថាបនិក", "ជាអ្នកសូត្រ"))}
 DRAFT = '<p class="kmd">ភាសាខ្មែរ៖ សេចក្តីព្រាងរបស់យើង មិនទាន់បានពិនិត្យ · <span lang="en">Khmer: our draft, not yet reviewed</span></p>'
 SHARE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L7 8m5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'
-KINDS = {"site.css": "text/css; charset=utf-8", "site.js": "text/javascript; charset=utf-8", "icon.svg": "image/svg+xml", "og.png": "image/png", "fonts/latin.woff2": "font/woff2", "fonts/khmer-title.woff2": "font/woff2"}
+KINDS = {"site.css": "text/css; charset=utf-8", "site.js": "text/javascript; charset=utf-8", "logo-motion.js": "text/javascript; charset=utf-8", "icon.svg": "image/svg+xml", "og.png": "image/png", "fonts/latin.woff2": "font/woff2", "fonts/khmer-title.woff2": "font/woff2"}
 
 ASSETS = {"/" + n: (read(SITE_DIR, n), k) for n, k in KINDS.items()} if HERE_TOO else {}
 if ASSETS: ASSETS["/fonts/khmer.woff2"] = (read(HERE, os.path.join("screens", "khmer.woff2")), "font/woff2")
@@ -44,7 +44,7 @@ def shell(lang, title, body, en, km=None, desc=""):
 <meta property="og:image" content="{HOST}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An open book at dusk, with five towers of lit glass standing up out of its pages."><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fcfbfe" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0a0a0f" media="(prefers-color-scheme: dark)">
 <link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="https://siliconwat.com/assets/apple-touch-icon.png">
-<link rel="preload" href="/fonts/latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css?{TAG}"><script src="/site.js?{TAG}"></script></head>
+<link rel="preload" href="/fonts/latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css?{TAG}"><script src="/site.js?{TAG}"></script><script src="/logo-motion.js" defer></script></head>
 <body><a class="skip" href="#main">{w["skip"]}</a>
 <header><a class="home" href="{w["home"]}">{LOGO}<span>{w["name"]}</span></a><div class="tools">{langs}<button type="button" class="share" aria-label="{w["share"]}" data-done="{w["copied"]}">{SHARE}</button></div></header>
 <main id="main">{body}</main>

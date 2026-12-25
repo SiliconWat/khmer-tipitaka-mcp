@@ -53,6 +53,29 @@ h1:lang(km) { font-size: 20px; line-height: 1.8; letter-spacing: 0; }
 .pic { overflow: hidden; margin-top: -60px; padding-top: 64px; border-radius: 0 0 32px 32px; }
 .book { display: block; width: calc(100% + 60px); max-width: 640px; margin: 0 0 -14px 50%; transform: translateX(-50%); overflow: visible; }
 
+/* THE SCENE MOVES, slowly: stars, lamplight, the glow behind the towers, sparks rising from the page, the ribbon. Opacity and transform
+   only. The drawing without this is whole, and that is what a person who asked for less motion sees. The button stops it (site.js). */
+.hold { position: absolute; right: 14px; bottom: 14px; z-index: 2; display: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 99px; color: #fff5ea; background: #141232a6; }
+.hold svg { width: 18px; height: 18px; }
+.hold svg:last-child, .hold.off svg:first-child { display: none; }
+.hold.off svg:last-child { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+    .hold.on { display: grid; }
+    .book .tw { animation: tw 7s ease-in-out infinite; }
+    .book .lamp { animation: lamp 8s ease-in-out infinite; }
+    .book .glow { animation: glow 7s ease-in-out infinite; }
+    .book .halo { animation: halo 12s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .book .mote { animation: mote 14s linear infinite; }
+    .book .sway { animation: sway 8s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+    .still .book * { animation-play-state: paused !important; }
+}
+@keyframes tw { 50% { opacity: .08; } }
+@keyframes lamp { 40% { opacity: .3; } 65% { opacity: .95; } }
+@keyframes glow { 45% { opacity: .84; } 70% { opacity: 1; } }
+@keyframes halo { 50% { transform: scale(1.09); opacity: .72; } }
+@keyframes mote { from { transform: translateY(70px); opacity: 0; } 20% { opacity: .8; } 70% { opacity: .5; } to { transform: translateY(-190px); opacity: 0; } }
+@keyframes sway { 0%, to { transform: rotate(-3deg); } 50% { transform: rotate(4deg); } }
+
 /* a question, and the page that answers it */
 .ask { margin-top: 12px; padding: 32px 14px 20px; border-radius: 32px; background: var(--surface); }
 h2 { font: 600 28px/1.2 var(--title); letter-spacing: -.012em; text-wrap: balance; }
@@ -136,7 +159,7 @@ body > footer { margin-top: 56px; padding: 24px 12px 40px; border-top: 1px solid
     .doc { padding-top: 44px; }
 }
 
-/* THE ONE MOTION: the question is asked, the page comes, and the words are found on it. Once, when it is first seen (site.js adds .play);
+/* THE EXAMPLE'S ONE MOTION: the question is asked, the page comes, and the words are found on it. Once, when it is first seen (site.js adds .play);
    with no script, or when a person has asked for less motion, the finished page is simply there. */
 @media (prefers-reduced-motion: no-preference) {
     .wait:not(.play) > * { opacity: 0; }   /* only site.js adds .wait, and only while the example is still below the screen */

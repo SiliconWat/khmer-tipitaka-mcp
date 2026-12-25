@@ -1,4 +1,4 @@
-// Language, light or dark, copy, and the one motion. Nothing is sent anywhere, and only the two choices are kept, in this browser,
+// Language, light or dark, copy, the scene's pause button, and the example's one motion. Nothing is sent anywhere, and only the two choices are kept, in this browser,
 // under the same names the reader at /read uses. Storage can be blocked: the pages read the same without it.
 (function () {
     var root = document.documentElement;
@@ -30,6 +30,15 @@
                 navigator.clipboard && navigator.clipboard.writeText(u).then(function () { var t = document.querySelector(".toast"); t.textContent = b.dataset.done; t.hidden = false; setTimeout(function () { t.hidden = true; }, 2200); });
             });
         });
+        // The drawing at the top moves by itself, so it can be stopped, and it rests whenever it is out of sight.
+        var hero = document.querySelector(".hero"), hold = document.querySelector(".hold");
+        if (hero && hold) {
+            var held = false, inView = true, words = hold.getAttribute("aria-label");
+            var show = function () { hero.classList.toggle("still", held || !inView); hold.classList.toggle("off", held); hold.setAttribute("aria-label", held ? hold.dataset.play : words); };
+            hold.classList.add("on");
+            hold.addEventListener("click", function () { held = !held; show(); });
+            if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { inView = e[e.length - 1].isIntersecting; show(); }).observe(hero);
+        }
         var chat = document.querySelector(".chat");
         if (chat && "IntersectionObserver" in window) {
             var seen = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { chat.classList.add("play"); seen.disconnect(); } }, { threshold: .15 });
