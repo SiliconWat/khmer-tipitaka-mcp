@@ -43,7 +43,7 @@ def shell(lang, title, body, en, km=None, desc=""):
 <meta property="og:type" content="website"><meta property="og:site_name" content="Silicon Wat ℠"><meta property="og:url" content="{HOST}{path}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{HOST}/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="An open book at dusk, with five towers of lit glass standing up out of its pages."><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#fcfbfe" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0a0a0f" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="https://siliconwat.com/assets/apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="/icon.svg"><link rel="apple-touch-icon" href="https://siliconwat.com/assets/apple-touch-icon.png?v=2">
 <link rel="preload" href="/fonts/latin.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/site.css?{TAG}"><script src="/site.js?{TAG}"></script><script src="/logo-motion.js" defer></script></head>
 <body><a class="skip" href="#main">{w["skip"]}</a>
 <header><a class="home" href="{w["home"]}">{LOGO}<span>{w["name"]}</span></a><div class="tools">{langs}<button type="button" class="share" aria-label="{w["share"]}" data-done="{w["copied"]}">{SHARE}</button></div></header>
