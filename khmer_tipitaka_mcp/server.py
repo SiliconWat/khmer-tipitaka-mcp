@@ -15,7 +15,7 @@ Standard library only. MCP over stdio is newline-delimited JSON-RPC 2.0. Every t
 structuredContent: some clients show structuredContent and drop the text).
 
 Citations: `K<volume>:<page>`, where page is the OPENING's index in the volume's scan (the dataset's `page` field), and the
-leaf is said beside it (khmer | pali). A bare K<volume>:<page> means the Khmer leaf. The number printed on the page is reported too, and it is a different number.
+leaf is said beside it (khmer | pali). A bare K<volume>:<page> means the Khmer leaf. The number printed on the page is reported too; it is usually the same, and not always.
 """
 import base64, glob, hashlib, json, os, re, sys, time, unicodedata, urllib.request
 
@@ -92,7 +92,7 @@ def label(r):
 def spoken(r, p):
     """The citation in words, ready to copy. Volume, printed page and leaf; never a line: the typed text does not keep the
     printed book's lines. A page whose number was not read says so, and K<volume>:<page> still finds it."""
-    page = f"page {p}" if p is not None else "page number not read"
+    page = f"printed page {p}" if p is not None else "printed page number not read"
     return f"Buddhist Institute Tipiṭaka, volume {r['volume']}, {page}, {'Pāli' if r['leaf'] == 'pali' else 'Khmer'} (K{r['volume']}:{r['page']})"
 
 # ── normalization ──────────────────────────────────────────────────────────────────────────────
@@ -258,8 +258,9 @@ def t_search(a):
             + "\n".join(hits) + f"\n{CREDIT}")
 
 NEXT = ("Answering a person? Call {call} once, for the search that answered, without waiting to be asked. These are in the edition's "
-        "order, not by relevance: say how many there are, and never answer from the first alone. Cite each place you use with its "
-        "'cite as' words.")
+        "order, not by relevance: say how many there are, and never answer from the first alone. In your answer, lists and tables too, "
+        "write each citation as volume, printed page and Khmer or Pāli (the 'cite as' words), never as a K number alone: the number "
+        "after its colon is the scan's opening, not always the printed page.")
 
 def t_search_tool(a):
     """The `search` tool: the search, and what to do with what it found."""
@@ -648,7 +649,7 @@ def handle(msg):
         return reply(i, {"protocolVersion": p.get("protocolVersion", "2025-06-18"),
                          "capabilities": {"tools": {}, "resources": {}, "extensions": {"io.modelcontextprotocol/ui": {"mimeTypes": [APP_MIME]}}},
                          "serverInfo": {"name": "khmer-tipitaka", "version": VERSION},
-                         "instructions": "The Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly; CC0). Run `control` before trusting a zero; read `page` before citing; When you answer a person from a search, call show_results (or show_page for one page) without being asked, and say how many places matched rather than answering from the first. Cite every passage you use, in your own summary too, as volume, printed page and leaf with K<volume>:<page> (the 'cite as' words), plus the paragraph number in [brackets] where the page prints one, and a few quoted words. Give no line number: the typed text does not keep the printed lines. It is a transcription with typing slips: where it matters, check the print. Differences from the CST are the Cambodian edition's readings, never errors. Credit the Institute's edition and Se Mong Ly."})
+                         "instructions": "The Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly; CC0). Run `control` before trusting a zero; read `page` before citing; When you answer a person from a search, call show_results (or show_page for one page) without being asked, and say how many places matched rather than answering from the first. Cite every passage you use, in your own summary, lists and tables too, as volume, printed page and Khmer or Pāli (the 'cite as' words, translated into the person's language), never as a K<volume>:<page> alone: the number after the colon is the scan's opening, not always the printed page. Add the paragraph number in [brackets] where the page prints one, and a few quoted words. Give no line number: the typed text does not keep the printed lines. It is a transcription with typing slips: where it matters, check the print. Differences from the CST are the Cambodian edition's readings, never errors. Credit the Institute's edition and Se Mong Ly."})
     if meth == "ping": return reply(i, {})
     if meth == "tools/list":
         return reply(i, {"tools": [tool_entry(n, d, s) for n, (_, d, s) in TOOLS.items() if ready(n)]})
