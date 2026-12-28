@@ -87,7 +87,13 @@ def cite(r): return f"K{r['volume']}:{r['page']} {r['leaf']}"
 
 def label(r):
     p = printed(r)
-    return f"{cite(r)} (printed p. {p if p is not None else '?'}, {basket(r['volume'])}, edited {r.get('edited', '?')})"
+    return f"{cite(r)} (printed p. {p if p is not None else '?'}, {basket(r['volume'])}, edited {r.get('edited', '?')}) · cite as: {spoken(r, p)}"
+
+def spoken(r, p):
+    """The citation in words, ready to copy. Volume, printed page and leaf; never a line: the typed text does not keep the
+    printed book's lines. A page whose number was not read says so, and K<volume>:<page> still finds it."""
+    page = f"page {p}" if p is not None else "page number not read"
+    return f"Buddhist Institute Tipiṭaka, volume {r['volume']}, {page}, {'Pāli' if r['leaf'] == 'pali' else 'Khmer'} (K{r['volume']}:{r['page']})"
 
 # ── normalization ──────────────────────────────────────────────────────────────────────────────
 _cache = {}
@@ -240,8 +246,7 @@ def t_search(a):
             t = cached(exact_text, r); i = t.find(q)
             while i >= 0:
                 total += 1
-                if len(hits) < mx:
-                    line = exact_norm(r["text"])[1][i]; hits.append(f"{label(r)} line {line} · …{t[max(0, i - 30):i + len(q) + 30]}…")
+                if len(hits) < mx: hits.append(f"{label(r)} · …{t[max(0, i - 30):i + len(q) + 30]}…")
                 i = t.find(q, i + 1)
     scope = f"{len(rs)} pages" + (f", leaf {a['leaf']}" if a.get("leaf") else "") + (f", volumes {a['volumes']}" if a.get("volumes") else "")
     if not total:
@@ -251,6 +256,15 @@ def t_search(a):
                 + "A zero is an absence only in this release: not every page is typed yet.")
     return (f"{total} match(es) for {term!r} in {scope}{' (loose)' if lo else ''}; showing {len(hits)}:\n"
             + "\n".join(hits) + f"\n{CREDIT}")
+
+NEXT = ("Answering a person? Call show_results once with these words, without waiting to be asked. These are in the edition's "
+        "order, not by relevance: say how many there are, and never answer from the first alone. Cite each place you use with its "
+        "'cite as' words.")
+
+def t_search_tool(a):
+    """The `search` tool: the search, and what to do with what it found."""
+    r = t_search(a)
+    return r + "\n" + NEXT if re.match(r"[1-9]\d* match", r) else r
 
 def t_page(a):
     v, p = int(a["volume"]), int(a["page"]); leaf = a.get("leaf")
@@ -558,7 +572,7 @@ S = lambda **p: {"type": "object", "properties": p, "additionalProperties": Fals
 STR, INT, BOOL = {"type": "string"}, {"type": "integer"}, {"type": "boolean"}
 TOOLS = {
  "control": (t_control, "Prove the reader can see: checks every volume file against the pinned Hugging Face commit, counts pages per leaf, and finds a known-present term. Run before trusting any zero.", S()),
- "search": (t_search, "Search the Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly) for Khmer-script text, on the Khmer translation leaf, the Pāli leaf (Pāli in Khmer script), or both. Exact by default (zero-width characters ignored, whitespace runs equal); loose=true also ignores spaces, ។ and the translator's bracketed glosses, and can match across lines. leaf: khmer | pali. volumes: '76', '14-77', or vinaya | sutta | abhidhamma. Returns K<volume>:<page> leaf with the printed page number. A zero carries its own control. A term in Roman letters (e.g. 'namo tassa', diacritics optional) searches the Pāli leaf transliterated. Khmer typed in either sign order (ាំ / ំា) is found.",
+ "search": (t_search_tool, "Search the Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly) for Khmer-script text, on the Khmer translation leaf, the Pāli leaf (Pāli in Khmer script), or both. Exact by default (zero-width characters ignored, whitespace runs equal); loose=true also ignores spaces, ។ and the translator's bracketed glosses, and can match across lines. leaf: khmer | pali. volumes: '76', '14-77', or vinaya | sutta | abhidhamma. Returns K<volume>:<page> leaf with the printed page number. A zero carries its own control. A term in Roman letters (e.g. 'namo tassa', diacritics optional) searches the Pāli leaf transliterated. Khmer typed in either sign order (ាំ / ំា) is found.",
             {**S(term=STR, leaf=STR, volumes=STR, loose=BOOL, max=INT), "required": ["term"]}),
  "page": (t_page, "Read one opening: K<volume>:<page> gives both leaves (the Pāli and its Khmer translation) unless leaf is set. page is the opening's index in the scan, not the printed number. Read the page before citing it.",
           {**S(volume=INT, page=INT, leaf=STR, layer=STR), "required": ["volume", "page"]}),
@@ -597,9 +611,9 @@ SCREEN = _screen()
 def screen(): return SCREEN
 APP_URI = "ui://khmer-tipitaka/screen-" + hashlib.sha256(screen().encode()).hexdigest()[:10] + ".html"   # clients keep a copy: new words, new address
 WORDS = {**STR, "description": "The exact words to mark on the page, in Khmer script or Roman-letter Pāli"}
-TOOLS["show_page"] = (t_show_page, "Show a page of the Khmer Tipiṭaka to the person, on a screen in the chat: Khmer and Pāli, with `words` marked where they stand. Call it when they ask to see, open or read a page, or to see where a quote stands. Find the page with `search`, `titles` or `verify` first.",
+TOOLS["show_page"] = (t_show_page, "Show a page of the Khmer Tipiṭaka to the person, on a screen in the chat: Khmer and Pāli, with `words` marked where they stand. Call it without waiting to be asked when your answer rests on one page, and whenever they ask to see, open or read a page. When the words stand on more than one page, call `show_results` instead. Find the page with `search`, `titles` or `verify` first.",
                       {**S(volume={**INT, "description": ARGS["volume"]}, page={**INT, "description": ARGS["page"]}, words=WORDS), "required": ["volume", "page"]})
-TOOLS["show_results"] = (t_search, "Show the person, on a screen in the chat, every page where the words stand; a tap opens the page. Call it once, with the words that answered, when they ask where something is said. Use `search` for your own looking.",
+TOOLS["show_results"] = (t_search, "Show the person, on a screen in the chat, every page where the words stand; a tap opens the page. Whenever you answer a person from a search of this text, call it once, with the words that answered, before your answer: do not wait to be asked. Use `search` for your own looking.",
                          {**S(**{k: {**v, "description": ARGS[k]} for k, v in {"term": STR, "leaf": STR, "volumes": STR, "loose": BOOL}.items()}), "required": ["term"]})
 TOOLS["screen"] = (t_screen, "For the screen itself: the parts of a page or of a list of results. Not an answer for a person.",
                    S(term=STR, leaf=STR, volumes=STR, loose=BOOL, basket=STR, volume=INT, page=INT, printed=INT, words=STR, **{"from": INT}))
@@ -630,7 +644,7 @@ def handle(msg):
         return reply(i, {"protocolVersion": p.get("protocolVersion", "2025-06-18"),
                          "capabilities": {"tools": {}, "resources": {}, "extensions": {"io.modelcontextprotocol/ui": {"mimeTypes": [APP_MIME]}}},
                          "serverInfo": {"name": "khmer-tipitaka", "version": VERSION},
-                         "instructions": "The Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly; CC0). Run `control` before trusting a zero; read `page` before citing; cite K<volume>:<page> with the leaf. It is a transcription with typing slips: where it matters, check the print. Differences from the CST are the Cambodian edition's readings, never errors. Credit the Institute's edition and Se Mong Ly."})
+                         "instructions": "The Khmer Tipiṭaka (Buddhist Institute edition, typed by Se Mong Ly; CC0). Run `control` before trusting a zero; read `page` before citing; When you answer a person from a search, call show_results (or show_page for one page) without being asked, and say how many places matched rather than answering from the first. Cite every passage you use, in your own summary too, as volume, printed page and leaf with K<volume>:<page> (the 'cite as' words), plus the paragraph number in [brackets] where the page prints one, and a few quoted words. Give no line number: the typed text does not keep the printed lines. It is a transcription with typing slips: where it matters, check the print. Differences from the CST are the Cambodian edition's readings, never errors. Credit the Institute's edition and Se Mong Ly."})
     if meth == "ping": return reply(i, {})
     if meth == "tools/list":
         return reply(i, {"tools": [tool_entry(n, d, s) for n, (_, d, s) in TOOLS.items() if ready(n)]})

@@ -70,7 +70,7 @@ try:
     try: code = req("POST", base + "/mcp", b"x" * 70000)[0]
     except (urllib.error.URLError, ConnectionError): code = 413
     check("a 70 KB body is refused", code == 413, code)
-    check("max is capped at 200", call("search", term="ភិក្ខុ", max=10**9).count("\n") <= 202)
+    check("max is capped at 200", call("search", term="ភិក្ខុ", max=10**9).count("\n") <= 203)
     with cf.ThreadPoolExecutor(8) as ex: r = list(ex.map(lambda _: call("titles", query="brahmajala"), range(8)))
     check("eight at once, one answer", len(set(r)) == 1 and "K14:1 pali" in r[0])
     with cf.ThreadPoolExecutor(40) as ex: r = list(ex.map(lambda _: req("GET", base + "/")[0], range(200)))

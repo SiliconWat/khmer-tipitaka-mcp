@@ -31,12 +31,12 @@ const text = (f) => f.evaluate(() => document.getElementById("app").innerText), 
 const until = (f, fn, ...a) => f.waitForFunction(fn, { timeout: 20000 }, ...a).then(() => true, () => false), snap = async (p, n) => { if (shots) await p.screenshot({ path: path.join(shots, n + ".png"), fullPage: true }); };
 const TERM = "ប្រកបដោយមេត្តា", QUOTE = "កុំប្រកាន់ ដោយគ្រាន់តែឮតាមគ្នា";
 { const [p, f] = await inChat({ term: TERM }, { full: true }); let t = await text(f);
-  check("results in the chat: two pages, the count, the baskets", /On 136 typed pages, in 41 volumes/.test(t) && (await f.$$(".hit")).length === 2, t); await snap(p, "chat-results");
+  check("results in the chat: ten pages, the count, the baskets", /On 136 typed pages, in 41 volumes/.test(t) && (await f.$$(".hit")).length === 10, t); await snap(p, "chat-results");
   check("no sideways scroll", await f.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await tap(f, "See all"); check("full screen: ten pages", await until(f, () => document.querySelectorAll(".hit").length === 10));
   await tap(f, "Show more"); check("show more: twenty", await until(f, () => document.querySelectorAll(".hit").length === 20));
   await tap(f, "Sutta 115"); check("one basket", await until(f, () => document.querySelector(".hit .w")?.innerText.startsWith("Sutta · Volume 15 · page 274"))); await snap(p, "full-results");
-  await f.evaluate(() => document.querySelector(".hit").click()); check("a tap opens the page, both places marked", await until(f, () => document.querySelector(".where") && document.querySelectorAll("mark").length === 2)); await snap(p, "full-page");
+  await f.evaluate(() => document.querySelector(".hit").click()); check("a tap opens the page", await until(f, () => !!document.querySelector(".where")));
+  await tap(f, "Read the whole page"); check("…whole, both places marked", await until(f, () => document.querySelector(".nav") && document.querySelectorAll("mark").length === 2)); await snap(p, "full-page");
   check("a mark holds exactly the words", await f.evaluate((w) => [...document.querySelectorAll("mark")].every((m) => m.textContent.replace(/[\u200b\s]/g, "") === w), TERM));
   await tap(f, "Pāli"); check("the facing Pāli, nothing marked", await f.evaluate(() => { const v = [...document.querySelectorAll(".leaf")].filter((x) => !x.hidden); return v.length === 1 && v[0].lang === "pi-Khmr" && !v[0].querySelector("mark"); }));
   await tap(f, "The next page"); check("the next page, still the Pāli", await until(f, () => document.querySelector(".where").innerText.includes("K15:275")) && await f.evaluate(() => document.querySelector(".leaf:not([hidden])").lang === "pi-Khmr"));

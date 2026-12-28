@@ -91,6 +91,13 @@ r = c.call("search", term="គ្រាប់ស្ពៃ", volumes="76")
 check("search: the mustard seed is on K76:131", "K76:131 khmer" in r, r)
 r = c.call("search", term="គ្រាប់ស្ពៃ", volumes="1-4", leaf="khmer", max=3)
 check("search: volumes 1-4 hold none of K76", "K76" not in r, r)
+for term in ("គ្រាប់ស្ពៃ", "namo tassa bhagavato"):
+    r = c.call("search", term=term, max=2)
+    check(f"search {term!r}: each hit carries its citation, no line number, and the next step",
+          r.count("cite as: Buddhist Institute Tipiṭaka, volume ") == 2 and " line " not in r and "show_results" in r, r)
+    r = c.call("show_results", term=term, max=2)
+    check(f"show_results {term!r}: no instruction to call itself", "Call show_results" not in r, r)
+check("search control: a zero asks for no screen", "show_results" not in c.call("search", term="namo tassa bhagavatx"))
 r = c.call("search", term="ប្រេងគ្រាប់ស្ពៃ", volumes="vinaya")
 check("search: a Vinaya hit by basket (K5:413)", "K5:413 khmer" in r, r)
 r = c.call("search", term="ខ្ញុំចោលនូវសាកសព ហើយចូលទៅគាល់ព្រះពុទ្ធ")
