@@ -211,17 +211,17 @@ def t_search_roman(a):
     Cambodian text, never the CST: a spelling the edition does not have is not found."""
     q = rfold(a["term"]); mx = cap(a, 20)
     if len(q) < 4: return "A Roman-letter term needs at least 4 letters."
-    rs = select("pali", a.get("volumes")); hits, total = [], 0
+    rs = select("pali", a.get("volumes")); hits, total, on = [], 0, set()
     for r in rs:
         t = _rom(r); i = t.find(q)
         while i >= 0:
-            total += 1
+            total += 1; on.add((r["volume"], r["page"]))
             if len(hits) < mx: hits.append(f"{label(r)} · …{t[max(0, i - 25):i + len(q) + 25]}…")
             i = t.find(q, i + 1)
     if not total:
         return (f"0 matches for {a['term']!r} (Roman, folded) on {len(rs)} Pāli pages. Control: {t_control({}).splitlines()[0]}\n"
                 "Only the Pāli leaf is searched in Roman letters, and only where it is typed (see `volumes`).")
-    return (f"{total} match(es) for {a['term']!r} (Roman letters folded: diacritics, case and spaces ignored) on the Pāli leaf; "
+    return (f"{total} match(es) for {a['term']!r} (Roman letters folded: diacritics, case and spaces ignored) on the Pāli leaf, on {len(on)} page(s); "
             f"showing {len(hits)}:\n" + "\n".join(hits) + f"\n{CREDIT}")
 
 def t_search(a):
@@ -234,18 +234,18 @@ def t_search(a):
     if not rs:
         return (f"No typed pages in that scope (leaf {a.get('leaf') or 'any'}, volumes {a.get('volumes') or 'all'}): "
                 "nothing was searched, so this is not an absence of the term. Not every leaf is typed yet; see `volumes`.")
-    hits, total = [], 0
+    hits, total, on = [], 0, set()
     for r in rs:
         if lo:
             t = cached(loose, r); i = t.find(q)
             while i >= 0:
-                total += 1
+                total += 1; on.add((r["volume"], r["page"], r["leaf"]))
                 if len(hits) < mx: hits.append(f"{label(r)} · …{t[max(0, i - 30):i + len(q) + 30]}…")
                 i = t.find(q, i + 1)
         else:
             t = cached(exact_text, r); i = t.find(q)
             while i >= 0:
-                total += 1
+                total += 1; on.add((r["volume"], r["page"], r["leaf"]))
                 if len(hits) < mx: hits.append(f"{label(r)} · …{t[max(0, i - 30):i + len(q) + 30]}…")
                 i = t.find(q, i + 1)
     scope = f"{len(rs)} pages" + (f", leaf {a['leaf']}" if a.get("leaf") else "") + (f", volumes {a['volumes']}" if a.get("volumes") else "")
@@ -254,17 +254,19 @@ def t_search(a):
         return (f"0 matches for {term!r} in {scope}{' (loose)' if lo else ''}. Control: {c}\n"
                 + ("" if lo else "Try loose=true (drops spaces, ។ and the translator's bracketed glosses). ")
                 + "A zero is an absence only in this release: not every page is typed yet.")
-    return (f"{total} match(es) for {term!r} in {scope}{' (loose)' if lo else ''}; showing {len(hits)}:\n"
+    return (f"{total} match(es) for {term!r} in {scope}{' (loose)' if lo else ''}, on {len(on)} page(s); showing {len(hits)}:\n"
             + "\n".join(hits) + f"\n{CREDIT}")
 
-NEXT = ("Answering a person? Call show_results once with these words, without waiting to be asked. These are in the edition's "
+NEXT = ("Answering a person? Call {call} once, for the search that answered, without waiting to be asked. These are in the edition's "
         "order, not by relevance: say how many there are, and never answer from the first alone. Cite each place you use with its "
         "'cite as' words.")
 
 def t_search_tool(a):
     """The `search` tool: the search, and what to do with what it found."""
     r = t_search(a)
-    return r + "\n" + NEXT if re.match(r"[1-9]\d* match", r) else r
+    if not re.match(r"[1-9]\d* match", r): return r
+    args = ", ".join(f"{k}={json.dumps(a[k], ensure_ascii=False)}" for k in ("term", "loose", "leaf", "volumes") if a.get(k))
+    return r + "\n" + NEXT.format(call=f"show_results({args})")
 
 def t_page(a):
     v, p = int(a["volume"]), int(a["page"]); leaf = a.get("leaf")
@@ -292,20 +294,21 @@ def t_verify(a):
     here = L(v, p, leaf)
     if here is None and not any(k[0] == v and k[2] == leaf for k in pages):
         return f"NO SUCH VOLUME/LEAF — volume {v} has no {leaf} leaf in this release."
-    if here is not None and q in here: return f"VERIFIED — K{v}:{p} {leaf} contains the quote · {PIN['commit'][:7]}.{warn}"
+    C = lambda vv, pp, ll: spoken(pages[(vv, pp, ll)], printed(pages[(vv, pp, ll)]))
+    if here is not None and q in here: return f"VERIFIED — K{v}:{p} {leaf} contains the quote · {PIN['commit'][:7]}.{warn} Cite as: {C(v, p, leaf)}"
     # across a page break: the next page joined after its printed number and running header (0, 1 or 2 lines skipped)
     for a0, b0 in ((p, p + 1), (p - 1, p)):
         A = L(v, a0, leaf)
         if here is None or A is None or (v, b0, leaf) not in pages: continue
         if any(q in A + B(v, b0, k) and q not in A and q not in B(v, b0, k) for k in (0, 1, 2)):
-            return f"VERIFIED, SPANS — the quote runs from K{v}:{a0} onto K{v}:{b0} {leaf}. Cite both.{warn}"
+            return f"VERIFIED, SPANS — the quote runs from K{v}:{a0} onto K{v}:{b0} {leaf}. Cite both.{warn} Cite as: {C(v, a0, leaf)} and {C(v, b0, leaf)}"
     other = "pali" if leaf == "khmer" else "khmer"
     if (L(v, p, other) or "").find(q) >= 0:
-        return f"WRONG LEAF — the quote is on the facing {other} leaf of K{v}:{p}, not the {leaf} leaf.{warn}"
+        return f"WRONG LEAF — the quote is on the facing {other} leaf of K{v}:{p}, not the {leaf} leaf.{warn} Cite as: {C(v, p, other)}"
     near = [d for d in (1, -1, 2, -2) if q in (L(v, p + d, leaf) or "")]
-    if near: return f"VERIFIED NEARBY — cited K{v}:{p}; the quote is at K{v}:{p + near[0]} {leaf}. Correct the page.{warn}"
-    where = [cite(r) for k, r in pages.items() if q in cached(loose, r)]
-    if where: return f"MOVED — cited K{v}:{p} {leaf}; the quote is at {', '.join(sorted(where)[:5])}. Correct the citation.{warn}"
+    if near: return f"VERIFIED NEARBY — cited K{v}:{p}; the quote is at K{v}:{p + near[0]} {leaf}. Correct the page.{warn} Cite as: {C(v, p + near[0], leaf)}"
+    found = [r for r in pages.values() if q in cached(loose, r)]; where = [cite(r) for r in found]
+    if where: return f"MOVED — cited K{v}:{p} {leaf}; the quote is at {', '.join(sorted(where)[:5])}. Correct the citation.{warn} Cite as: {'; '.join(spoken(r, printed(r)) for r in sorted(found, key=cite)[:5])}"
     if here is None: return f"NOT FOUND — K{v}:{p} {leaf} is not in this release, and the quote occurs nowhere in it."
     return ("NOT FOUND — the quote does not occur on K{0}:{1} {2} or anywhere in the release (loose match: spaces, ។ and "
             "bracketed glosses ignored). Read the page with `page`.").format(v, p, leaf)
@@ -339,14 +342,14 @@ def t_paragraph(a):
         if not start:
             out.append(f"── K{v} {leaf}: paragraph [{n}] not found (that leaf is not typed there, or the edition numbers it otherwise)")
             continue
-        i, pos = start; txt = recs[i]["text"][pos:]; parts, cites = [], []
+        i, pos = start; txt = recs[i]["text"][pos:]; parts, cites, words = [], [], []
         while True:
-            cites.append(cite(recs[i])); m = PARA.search(txt, 1)
+            cites.append(cite(recs[i])); words.append(spoken(recs[i], printed(recs[i]))); m = PARA.search(txt, 1)
             if m: parts.append(txt[:m.start()]); break
             parts.append(txt); i += 1
             if i >= len(recs) or recs[i]["page"] != recs[i - 1]["page"] + 1 or len(parts) > 8: break
             txt = body(recs[i]["text"], 2)
-        out.append(f"── [{n}] {leaf} · {' → '.join(cites)} ──\n" + "\n".join(p.strip() for p in parts))
+        out.append(f"── [{n}] {leaf} · {' → '.join(cites)} · cite as: {' and '.join(words)} ──\n" + "\n".join(p.strip() for p in parts))
     return "\n\n".join(out) + f"\n\n{CREDIT}"
 
 TITLE_WORDS = ("សូត្រ", "វគ្គ", "កណ្ឌ", "ខន្ធក", "សិក្ខាបទ", "និទ្ទេស", "កថា", "ជាតក", "បទាន", "គាថា", "បញ្ហា", "វត្ថុ",
@@ -383,7 +386,7 @@ def t_titles(a):
             if roman and r["leaf"] != "pali": continue
             if qq not in hay: continue
         if (r["volume"], r["leaf"], t) == last: continue
-        last = (r["volume"], r["leaf"], t); rows.append(f"{cite(r)} (printed p. {printed(r) or '?'}) · {t}")
+        last = (r["volume"], r["leaf"], t); rows.append(f"{cite(r)} (printed p. {printed(r) or '?'}) · {t} · cite as: {spoken(r, printed(r))}")
     mx = cap(a, 60)
     if not rows: return f"No title matches {q!r}{' in ' + str(a.get('volumes')) if a.get('volumes') else ''}. Titles are read from the typed pages; try `search`."
     return f"{len(rows)} title line(s){', showing ' + str(mx) if len(rows) > mx else ''}:\n" + "\n".join(rows[:mx]) + f"\n{CREDIT}"
@@ -602,7 +605,8 @@ for _, _, schema in TOOLS.values():
     for k, p in schema["properties"].items(): schema["properties"][k] = {**p, "description": ARGS[k]}
 
 # Screens inside the chat (MCP Apps), drawn by one file that is also the web page /read. The text tools stay text alone: an assistant
-# searches many times before it answers, and a screen each time would bury the chat. Two tools are asked for by name, and one feeds them.
+# searches many times before it answers, and a screen each time would bury the chat. Two tools show it (the assistant is asked to
+# call them without waiting for the person), and one feeds them.
 APP_MIME = "text/html;profile=mcp-app"
 def _screen():
     with open(os.path.join(HERE, "screens", "screen.html"), encoding="utf-8") as f: h = f.read()

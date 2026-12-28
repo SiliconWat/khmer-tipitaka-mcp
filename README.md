@@ -57,8 +57,8 @@ Every tool returns plain text.
 | `errata(volume, page)` | Corrections recorded for a page from the edition's own errata addendum, when the server is given them (`KHMER_TIPITAKA_CORRECTIONS`) |
 | `audio(cite)` | A page's audio address and paragraph timings, once that volume is voiced (audiobook.siliconwat.dev, in preparation) |
 
-| `show_page(volume, page, words?)` | Shows the page to the person, on a screen in the chat, `words` marked where they stand |
-| `show_results(term, …)` | Shows every page where the words stand; a tap opens the page |
+| `show_page(volume, page, words?)` | Shows the page to the person, on a screen in the chat, `words` marked where they stand. The assistant is asked to call it unprompted when its answer rests on one page |
+| `show_results(term, …)` | Shows every page where the words stand, ten at a time; a tap opens the page. The assistant is asked to call it unprompted after a search that answers |
 
 **Screens.** In an assistant that supports [MCP Apps](https://modelcontextprotocol.io), the two `show_` tools draw a screen in the chat,
 in English or Khmer. Elsewhere they answer in text, like the rest. The same screen is a web page, for anyone with no assistant:

@@ -97,6 +97,14 @@ for term in ("គ្រាប់ស្ពៃ", "namo tassa bhagavato"):
           r.count("cite as: Buddhist Institute Tipiṭaka, volume ") == 2 and " line " not in r and "show_results" in r, r)
     r = c.call("show_results", term=term, max=2)
     check(f"show_results {term!r}: no instruction to call itself", "Call show_results" not in r, r)
+import re
+for kw in ({"term": "ខ្ញុំចោលនូវសាកសពហើយចូលទៅគាល់ព្រះពុទ្ធ", "loose": True}, {"term": "ប្រកបដោយមេត្តា", "volumes": "sutta", "leaf": "khmer"}):
+    r = c.call("search", **kw); m = re.search(r"Call show_results\((.*?)\) once", r)
+    args = {k: json.loads(v) for k, v in re.findall(r'(\w+)=("[^"]*"|true)', m[1])} if m else {}
+    check(f"the suggested screen call keeps the search's filters ({', '.join(kw)})", args == kw, r[-400:])
+    check("…and finds the same places and pages", c.call("show_results", **args).split(";")[0] == r.split(";")[0], r)
+for name, kw in (("verify", {"cite": CITES[0][1], "quote": CITES[0][2]}), ("titles", {"query": "brahmajala"}), ("paragraph", {"volume": 40, "n": 237})):
+    check(f"{name}: carries the citation in words", "Buddhist Institute Tipiṭaka, volume " in c.call(name, **kw))
 check("search control: a zero asks for no screen", "show_results" not in c.call("search", term="namo tassa bhagavatx"))
 r = c.call("search", term="ប្រេងគ្រាប់ស្ពៃ", volumes="vinaya")
 check("search: a Vinaya hit by basket (K5:413)", "K5:413 khmer" in r, r)
